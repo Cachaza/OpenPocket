@@ -2,7 +2,7 @@
 
 Control a DJI Osmo Pocket 3 from your Mac. Drag to aim, draw a box to start ActiveTrack and save a shot so you can get back to it with a click.
 
-**[▶ Watch the demo · 1:22](https://cachaza.dev/blog/openpocket/#demo)** · [Install](#install) · [Recording guide](docs/guide.md)
+**[▶ Watch the narrated demo · 1:22](https://cachaza.dev/blog/openpocket/#demo)** · [Install](#install) · [Recording guide](docs/guide.md)
 
 [![Play the OpenPocket walkthrough on cachaza.dev](docs/media/poster.jpg)](https://cachaza.dev/blog/openpocket/#demo)
 
@@ -35,7 +35,7 @@ open dist/OpenPocket.app
 ![Adjust](docs/images/adjust.jpg)
 ![Automate](docs/images/automate.jpg)
 
-The [MP4](docs/media/OpenPocket-demo.mp4) includes original music, sample readings and a [public-domain photo by Glacier National Park](https://commons.wikimedia.org/wiki/File:Stanton_and_Vaught_Reflection_4_12_16_%2826418334366%29.jpg).
+The [walkthrough](docs/media/OpenPocket-demo.mp4) has [English captions](docs/media/OpenPocket-en.vtt), original music and a synthetic voice generated locally with [Fish Audio S2 Pro](https://huggingface.co/fishaudio/s2-pro). It uses sample readings and a [public-domain photo by Glacier National Park](https://commons.wikimedia.org/wiki/File:Stanton_and_Vaught_Reflection_4_12_16_%2826418334366%29.jpg). [Music-only and silent versions](https://github.com/Cachaza/OpenPocket/releases/tag/v0.2.0) are also available.
 
 </details>
 
