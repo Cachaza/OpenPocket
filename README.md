@@ -2,7 +2,7 @@
 
 Control a DJI Osmo Pocket 3 from your Mac. Drag to aim, draw a box to start ActiveTrack and save a shot so you can get back to it with a click.
 
-**[▶ Watch the narrated demo · 1:22](https://cachaza.dev/blog/openpocket/#demo)** · [Install](#install) · [Recording guide](docs/guide.md)
+**[▶ Watch the narrated demo · 1:00](https://cachaza.dev/blog/openpocket/#demo)** · [Install](#install) · [Recording guide](docs/guide.md)
 
 [![Play the OpenPocket walkthrough on cachaza.dev](docs/media/poster.jpg)](https://cachaza.dev/blog/openpocket/#demo)
 
@@ -35,7 +35,7 @@ open dist/OpenPocket.app
 ![Adjust](docs/images/adjust.jpg)
 ![Automate](docs/images/automate.jpg)
 
-The [walkthrough](docs/media/OpenPocket-demo.mp4) has [English captions](docs/media/OpenPocket-en.vtt), original music and a synthetic voice generated locally with [Fish Audio S2 Pro](https://huggingface.co/fishaudio/s2-pro). It uses sample readings and a [public-domain photo by Glacier National Park](https://commons.wikimedia.org/wiki/File:Stanton_and_Vaught_Reflection_4_12_16_%2826418334366%29.jpg). [Music-only and silent versions](https://github.com/Cachaza/OpenPocket/releases/tag/v0.2.0) are also available.
+The [walkthrough](docs/media/OpenPocket-demo.mp4) has [English captions](docs/media/OpenPocket-en.vtt), [“Laundry On The Wire” by Holizna](https://opengameart.org/content/lo-fi-and-chill-collection) (CC0) and an AI voiceover made with the author’s voice clone using [ElevenLabs v4](https://elevenlabs.io/v4). It uses sample readings and a [public-domain photo by Glacier National Park](https://commons.wikimedia.org/wiki/File:Stanton_and_Vaught_Reflection_4_12_16_%2826418334366%29.jpg). [Music-only and silent versions](https://github.com/Cachaza/OpenPocket/releases/tag/v0.2.0) are also available.
 
 </details>
 

@@ -1,73 +1,60 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:01.189
-[Instrumental music]
+00:00:00.000 --> 00:00:01.017
+[Lo-fi music]
 
-00:00:01.189 --> 00:00:05.349
-With OpenPocket, you can control
-your Pocket 3 from your Mac.
+00:00:01.017 --> 00:00:04.097
+I got tired of getting up
+to adjust my Pocket 3.
 
-00:00:05.349 --> 00:00:09.641
-Select Video mode, then connect
-to the camera over Wi-Fi.
+00:00:04.097 --> 00:00:05.717
+So I built OpenPocket.
 
-00:00:12.154 --> 00:00:14.354
-Drag the preview to aim.
+00:00:07.253 --> 00:00:09.153
+I drag the preview to aim.
 
-00:00:14.354 --> 00:00:18.006
-To follow someone, choose Track
-and draw a box around them.
+00:00:09.153 --> 00:00:12.213
+And if I draw a box around myself,
+the camera follows me.
 
-00:00:20.004 --> 00:00:22.984
-Click Record again
-to open the inspector.
+00:00:13.847 --> 00:00:18.387
+From here, I can change the exposure,
+white balance, and even my mic gain.
 
-00:00:22.984 --> 00:00:27.156
-Here you can adjust exposure,
-white balance, and microphone gain.
+00:00:20.242 --> 00:00:23.992
+I can check my focus,
+and see if I'm losing detail in the sky.
 
-00:00:29.106 --> 00:00:33.054
-In Adjust, check your focus
-and see which highlights are clipping.
+00:00:25.545 --> 00:00:27.875
+I can try a few different looks, too.
 
-00:00:35.447 --> 00:00:39.387
-Try a different look,
-or import your own color profile.
+00:00:27.875 --> 00:00:31.455
+Only the preview changes.
+The footage on the card stays untouched.
 
-00:00:39.387 --> 00:00:41.427
-It changes the preview on your Mac,
+00:00:33.143 --> 00:00:36.623
+When I like a shot, I give it a name
+and save my settings with it.
 
-00:00:41.427 --> 00:00:43.713
-leaving the original footage untouched.
+00:00:38.367 --> 00:00:41.587
+Next time, I make sure the gimbal
+has room to move.
 
-00:00:46.154 --> 00:00:49.294
-Once you're happy with the shot,
-open Automate.
+00:00:41.587 --> 00:00:44.867
+Then I click the thumbnail,
+and the camera moves back into place.
 
-00:00:49.294 --> 00:00:52.006
-Give it a name and save
-the camera settings with it.
+00:00:46.417 --> 00:00:49.057
+The red button records straight
+to the card.
 
-00:00:54.899 --> 00:00:58.979
-To get that angle back, make sure
-the gimbal has room to move.
+00:00:49.057 --> 00:00:51.817
+Once the camera finishes saving,
+I can import the clip.
 
-00:00:58.979 --> 00:01:01.261
-Click the thumbnail
-and check your framing.
+00:00:53.470 --> 00:00:55.950
+There's also a local MCP server.
 
-00:01:04.016 --> 00:01:07.236
-Press the red button
-to record to the card.
-
-00:01:07.236 --> 00:01:12.143
-When you stop, wait for the camera
-to finish writing, then import the clip.
-
-00:01:14.159 --> 00:01:17.379
-Want to control the camera
-from an AI assistant?
-
-00:01:17.379 --> 00:01:21.171
-Enable local MCP
-and copy the setup prompt.
+00:00:55.950 --> 00:00:59.030
+Just copy this prompt into
+your AI assistant to get started.
