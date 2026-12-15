@@ -1,0 +1,16 @@
+codec_name=hevc
+width=3840
+height=2160
+pix_fmt=yuv420p
+color_range=tv
+color_space=unknown
+color_transfer=unknown
+color_primaries=unknown
+avg_frame_rate=27800/941
+duration=4.705000
+bit_rate=22073246
+nb_frames=139
+nb_read_frames=139
+decoded 139 nonincreasing 0 max gap 0.1
+DTS packets 139 nonincreasing 0
+decode OK

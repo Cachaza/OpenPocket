@@ -1,0 +1,84 @@
+VC 0 descriptor: 0d 24 01 00 01 4e 00 00 6c dc 02 01 01
+VC 0 descriptor: 12 24 02 01 01 02 00 00 00 00 00 00 00 00 03 00 2a 00
+VC 0 descriptor: 0c 24 05 02 01 00 40 02 00 00 00 00
+VC 0 descriptor: 09 24 03 03 01 01 00 02 00
+VC 0 descriptor: 1a 24 06 06 a2 9e 76 41 de 04 47 e3 8b 2b f4 34 1a ff 00 3b 02 01 02 01 03 00
+saved 100 target 101
+out 0.000000 100
+out 0.038783 100
+out 0.077524 100
+out 0.116619 100
+out 0.152833 100
+out 0.191596 100
+out 0.226866 100
+out 0.266631 100
+out 0.305109 100
+out 0.343574 100
+out 0.381738 100
+out 0.420019 100
+out 0.458276 100
+out 0.496468 100
+out 0.534482 100
+out 0.575602 100
+out 0.614077 100
+out 0.652737 100
+out 0.688436 100
+out 0.727506 100
+out 0.766491 100
+out 0.801746 100
+out 0.842267 100
+out 0.881300 100
+out 0.920017 100
+out 0.956093 100
+out 0.991305 100
+out 1.029797 100
+return 0.000000 100
+return 0.037386 100
+return 0.078209 100
+return 0.114333 100
+return 0.152848 100
+return 0.187272 100
+return 0.223363 100
+return 0.261345 100
+return 0.300201 100
+return 0.334303 100
+return 0.373169 100
+return 0.412679 100
+return 0.447093 100
+return 0.483923 100
+return 0.522862 100
+return 0.561416 100
+return 0.600299 100
+return 0.639264 100
+return 0.677754 100
+return 0.715633 100
+return 0.753688 100
+return 0.790287 100
+return 0.828763 100
+return 0.867528 100
+return 0.905939 100
+return 0.945195 100
+return 0.983478 100
+return 1.021898 100
+Requested UHD 420v fps 30.00003000003
+Active after start <AVCaptureDeviceFormat> 'vide'/'420v' 3840x2160, { 30.00 25.00 24.00 fps }, supports Edge Light 0.03333330000003333
+Delivered 3840 2160 34323076
+USB start at PTS offset 1.0244666666666666
+USB end by PTS offset 3.0922666666666667
+appended 130 dropped 0 backpressure 0 largest PTS gap (s) 0.0422
+codec_name=hevc
+width=3840
+height=2160
+pix_fmt=yuv420p
+color_range=tv
+color_space=smpte170m
+color_transfer=bt709
+color_primaries=smpte170m
+avg_frame_rate=13000/413
+duration=4.130000
+bit_rate=27887112
+nb_frames=130
+nb_read_frames=130
+decoded 130 nonincreasing 0 max gap 0.041666
+DTS packets 130 nonincreasing 0
+decode OK

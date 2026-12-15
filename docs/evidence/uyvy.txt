@@ -1,0 +1,3 @@
+Requested UHD 32767579 fps 60.000240000960005
+Active matches request true frame duration 0.016666600000266665
+No frame progress for 20.103019952774048s (limit 20.0s). Recheck Webcam mode and format.

@@ -1,0 +1,21 @@
+AXButton Show last take
+AXStaticText 101 frames · 0 dropped · longest gap 70 ms
+AXStaticText 33.4°
+AXStaticText 100 raw
+AXStaticText Pocket 3   ·   3840 × 2160   ·   30 fps
+codec_name=hevc
+width=3840
+height=2160
+pix_fmt=yuv420p
+color_range=tv
+color_space=unknown
+color_transfer=unknown
+color_primaries=unknown
+avg_frame_rate=60600/2041
+duration=3.401667
+bit_rate=28635400
+nb_frames=101
+nb_read_frames=101
+decoded 101 nonincreasing 0 max gap 0.07
+DTS packets 101 nonincreasing 0
+decode OK

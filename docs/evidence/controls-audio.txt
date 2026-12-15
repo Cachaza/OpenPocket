@@ -1,0 +1,48 @@
+2026-12-14  Pocket 3 2ca3:0023  macOS 26.6  Webcam mode
+Read-only AVFoundation capability probe (formats)
+camera authorization 3
+OsmoPocket3 UVC Camera VendorID_11427 ProductID_35
+Focus point false lock false auto false continuous false
+Exposure point false lock false auto false continuous false
+White balance lock false auto false continuous false
+Read-only USB probe (uvc --extensions)
+VC 0 descriptor: 0d 24 01 00 01 4e 00 00 6c dc 02 01 01
+VC 0 descriptor: 12 24 02 01 01 02 00 00 00 00 00 00 00 00 03 00 2a 00
+VC 0 descriptor: 0c 24 05 02 01 00 40 02 00 00 00 00
+VC 0 descriptor: 09 24 03 03 01 01 00 02 00
+VC 0 descriptor: 1a 24 06 06 a2 9e 76 41 de 04 47 e3 8b 2b f4 34 1a ff 00 3b 02 01 02 01 03 00
+XU 6 selector 1 GET_INFO=3 GET_LEN=16
+XU 6 selector 1 GET_CUR nonzero bytes=8 starts with 0x55=no
+XU 6 selector 2 GET_INFO=3 GET_LEN=16
+XU 6 selector 2 GET_CUR nonzero bytes=0 starts with 0x55=no
+Separate tilt observation from uvc, no SET. Outside advertised -324000...324000
+0d 81: 58 a7 00 00 e8 d1 fa ff (42840, -339480)
+Independent audio-only checks, Pocket input explicitly selected
+FFmpeg avfoundation :OsmoPocket3 astats, 48000 Hz stereo. 86528 samples per channel. L and R peak and RMS -inf dB.
+Core Audio HAL (Diagnostics/audio.swift) 48000 Hz, 96256 samples per channel, peaks [0.0, 0.0]. Digital silence, exit 1.
+HEVC Pocket audio test after camera returned to idle. FAILED nonzero signal assertion
+Metadata keys []
+Levels 48000.0 2 channels
+Writer: Silent audio track. Check the microphone and camera mute. 60 frames · 0 dropped · longest gap 133 ms
+Audio duration 2.0584166666666666 video 2.1 overlap 2.0584166666666666 samples/channel 98804 peaks [0.0, 0.0]
+Decoded 60 UHD frames, applied look: false
+H.264 graded with Pocket audio and pause. FAILED nonzero signal assertion
+Metadata keys []
+Levels 48000.0 2 channels
+Writer: Silent audio track. Check the microphone and camera mute. 61 frames · 0 dropped · longest gap 100 ms
+Video H.264 2.1 pause true
+Audio duration 2.0753541666666666 video 2.1 overlap 2.0753541666666666 samples/channel 99617 peaks [0.0, 0.0]
+Decoded 61 UHD frames, applied look: true
+HEVC control session and capture without audio. PASS
+Metadata keys []
+Saved Pose(pan: 2160, tilt: 0, zoom: 100) observed Pose(pan: 2160, tilt: 0, zoom: 100)
+Writer: 67 frames · 0 dropped · longest gap 92 ms
+Video HEVC 2.17 pause false
+Decoded 67 UHD frames, applied look: false
+H.264 graded capture and pause without audio. PASS
+Metadata keys []
+Writer: 68 frames · 0 dropped · longest gap 56 ms
+Video H.264 2.1216666666666666 pause true
+Decoded 68 UHD frames, applied look: true
+Synthetic 48 kHz stereo fixture (Movie AAC writer, pause, two distinct tones) PASS
+Decoded test-tone peaks [0.52577305, 0.12832718]

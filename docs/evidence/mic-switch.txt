@@ -1,0 +1,47 @@
+Pocket 3 Webcam mode, macOS 26.6, 2026-12-14
+Read-only Diagnostics/audio.swift, same Core Audio USB route, no audio retained.
+The operator switched the single directly paired Mic 2 off and back on.
+Each run observed two seconds plus the end of the last Core Audio callback.
+
+State                Hz     samples/channel    peak L       peak R       unequal L/R pairs
+Mic 2 on             48000  96256              0.7499695    0.7499695    0
+Mic 2 off            48000  96256              0.070495605  0.085510254  95845
+Mic 2 reconnected    48000  96256              0.65148926   0.65148926   0
+
+AudioObjectHasProperty on input scope for main element, left and right
+kAudioDevicePropertyMute         false for all three
+kAudioDevicePropertyVolumeScalar false for all three
+kAudioDevicePropertyDataSource   false for all three
+
+Observed on this setup only. Equal, nonzero channels are consistent with one
+transmitter duplicated across channels. Silent audio carries no such evidence.
+Stereo or dual mono alone cannot identify a device, report a mute bit, or
+distinguish a two-transmitter mix. No hardware control was written.
+
+Opt-in test of the app's Media pipeline with the Pocket audio input
+OPENPOCKET_HARDWARE=1 OPENPOCKET_MIX=1 swift test --filter HardwareTests.testPocketMedia
+Writer: 93 frames · 0 dropped · longest gap 100 ms
+Pocket source estimate Likely DJI Mic 2
+Video HEVC 3.1666666666666665 pause false
+Audio duration 3.153 video 3.1666666666666665 overlap 3.153 samples/channel 151344 peaks [0.0021126098, 0.0021126098]
+Decoded 93 UHD frames, applied look: false
+Passed with signal followed by silent decoded buffer(s) and signal again
+during half-amplitude, mute and restore. Temporary MOV deleted.
+
+Packaged app after granting camera and microphone access, same Mac and camera
+MCP and the native microphone popover reported Pocket 3 USB audio, Likely DJI Mic 2.
+First HEVC MOV 3840 x 2160, 59 frames decoded, 0 drops reported, 133 ms largest gap.
+AAC 48 kHz stereo, 98304 decoded samples/channel, peaks -24.247513 dBFS each.
+
+Native accessibility exposed a zero-size Frame faces once button. NSImage lookup
+confirmed the unavailable symbol. After replacing the symbol and sizing button
+labels, Frame faces once, Follow largest face, Mute Mac recording, Zoom +/- and
+Save scene all measured 24 x 24 pt. Opened Adjust and the Save scene sheet.
+Cancelled the sheet without saving. No tracking or movement command was issued.
+
+Second HEVC MOV from the rebuilt app, 3840 x 2160, 94 frames decoded, 0 drops
+reported, 100 ms largest gap. Pressed viewfinder mute and unmute via accessibility
+during the Mac recording. MCP confirmed both changes. Decoded AAC 48 kHz stereo,
+149440 samples/channel, peaks -10.695435 dBFS each. Of 146 blocks of up to
+1024 stereo frames, 46 were exactly silent, with nonzero signal before and after.
+Both test movies were discarded. No visual inspection or SD recording.

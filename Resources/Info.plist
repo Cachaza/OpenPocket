@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIconFile</key><string>OpenPocket.icns</string>
+<key>CFBundleName</key><string>OpenPocket</string>
+<key>CFBundleDisplayName</key><string>OpenPocket</string>
+<key>CFBundleExecutable</key><string>OpenPocket</string>
+<key>CFBundleIdentifier</key><string>org.openpocket.mac</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.2.0</string>
+<key>CFBundleVersion</key><string>2</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSCameraUsageDescription</key><string>Preview and record video from your DJI camera locally.</string>
+<key>NSMicrophoneUsageDescription</key><string>Capture the microphone you select for your recording.</string>
+<key>NSLocalNetworkUsageDescription</key><string>Connect to your Pocket 3 over its own Wi-Fi for wireless preview, SD recording, clip import, tracking and camera settings.</string>
+<key>NSBluetoothAlwaysUsageDescription</key><string>Discover the Pocket for status or pair with it to join its Wi-Fi network.</string>
+<key>NSLocationUsageDescription</key><string>macOS requires Location access to identify the Pocket Wi-Fi network for automatic joining. OpenPocket does not request coordinates.</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>Identify the Pocket Wi-Fi network for automatic joining. OpenPocket does not request coordinates.</string>
+<key>NSHighResolutionCapable</key><true/>
+</dict></plist>

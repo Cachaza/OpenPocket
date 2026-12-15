@@ -1,0 +1,32 @@
+name: Camera compatibility report
+description: Help verify a recording or control workflow
+body:
+  - type: markdown
+    attributes:
+      value: This report is public. Omit serial numbers, network names, credentials, personal paths, faces and private recordings.
+  - type: input
+    id: hardware
+    attributes:
+      label: Camera model, firmware, Mac and macOS version
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: OpenPocket tag or commit
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Camera mode
+      options:
+        - USB Webcam
+        - USB Webcam with Wi-Fi control
+        - Standalone Video
+        - Other
+  - type: textarea
+    id: result
+    attributes:
+      label: Steps, expected result and observed behaviour
+      description: Include format, frame rate and microphone routing where relevant. Describe what happened on the camera and on the Mac separately.
+    validations:
+      required: true

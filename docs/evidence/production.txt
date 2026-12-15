@@ -1,0 +1,15 @@
+Target Pose(pan: 116280, tilt: 3240, zoom: 100) observed Pose(pan: 115920, tilt: 3240, zoom: 100)
+Saved Pose(pan: 119880, tilt: -360, zoom: 100) observed Pose(pan: 120240, tilt: -360, zoom: 100)
+Writer: 57 frames · 0 dropped · longest gap 233 ms
+Decoded 57 UHD frames, applied look: false
+Saved Pose(pan: 120240, tilt: -360, zoom: 100) observed Pose(pan: 120240, tilt: -360, zoom: 100)
+Writer: 63 frames · 0 dropped · longest gap 68 ms
+Decoded 63 UHD frames, applied look: true
+Saved Pose(pan: 120240, tilt: -360, zoom: 100) observed Pose(pan: 119880, tilt: -360, zoom: 100)
+Writer: 62 frames · 0 dropped · longest gap 67 ms
+Audio duration 2.0928125
+Decoded 62 UHD frames, applied look: false
+Saved Pose(pan: 120600, tilt: -360, zoom: 100) observed Pose(pan: 120240, tilt: -360, zoom: 100)
+Writer: 62 frames · 0 dropped · longest gap 100 ms
+Audio duration 2.1036875
+Decoded 62 UHD frames, applied look: true

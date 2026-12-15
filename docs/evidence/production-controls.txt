@@ -1,0 +1,41 @@
+2026-12-14 | Pocket 3 in Webcam mode | one Mac | local tests
+Condensed diagnostic output. Test movies discarded. No SD recording command.
+UHD below means 3840 x 2160 at nominal 30 fps. Gaps are measured PTS intervals.
+A zero drop count does not guarantee evenly spaced frames.
+
+Packaged app + stdio MCP
+12 tools listed. UI accessibility readback agreed with monitor changes.
+Local recording via MCP with pause and resume, concurrent independent Rig test
+Keyframe original Pose(pan: 2160, tilt: 0, zoom: 100) requested Pose(pan: -1440, tilt: 0, zoom: 100) observed Pose(pan: -1440, tilt: 0, zoom: 100)
+Keyframe return Pose(pan: 2160, tilt: 0, zoom: 100) save ready true
+HEVC UHD 172 frames decoded, 0 drops, longest gap 99 ms.
+BLE receiver and status tool reported 81% battery. No camera recording state.
+
+Audio follow-up after the owner unmuted the camera, Mic 2 paired to Pocket
+OsmoPocket3 USB 48 kHz stereo. No separate DJI receiver selected.
+Independent audio probe 96256 samples per channel, peaks [0.08459473, 0.08459473]
+Packaged app HEVC UHD 60 frames, 0 drops, longest gap 33 ms.
+Decoded AAC 94720 samples per channel. Peak -36.236660 dBFS on each channel.
+The camera mix has signal. Source identity and stereo separation are unproven.
+
+HardwareTests.testPocketMedia with OPENPOCKET_AUDIO=1 OPENPOCKET_PRORES=1
+ProRes 422 UHD 2.266667 s, 160929629 bytes, 63 decoded frames, 0 drops, longest gap 200 ms
+Audio duration 2.2469375 s, 107853 samples per channel, peaks [0.0022429228, 0.0022429228]
+
+HardwareTests.testPocketMedia with OPENPOCKET_GROWTH=1
+HEVC UHD 22.201667 s, 77715710 bytes, 669 decoded frames, 0 drops, longest gap 55 ms
+Elapsed seconds, bytes, remaining-time estimate available
+1.0155 3479914 false
+2.0132333333333334 6723201 true
+22.0015 76830145 true
+
+HardwareTests.testHandsAndFaceObservation before adjusting the hold gate
+Vision checks samples 602 analyzed 591 face true seen ["Open hand · Stop"] held []
+The end-to-end gesture test did not pass. No conclusion on tracking accuracy.
+
+UHD 60 fps 2vuy standalone probe
+Active matches request true frame duration 0.016666600000266665
+No frame progress for 20.10853397846222s (limit 20.0s). Recheck Webcam mode and format.
+
+Default swift test
+Executed 40 tests, with 5 tests skipped and 0 failures (0 unexpected).

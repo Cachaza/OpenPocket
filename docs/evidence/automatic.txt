@@ -1,0 +1,1 @@
+Automatic restore saved Pose(pan: 120600, tilt: -360, zoom: 100) offset Pose(pan: 116640, tilt: -360, zoom: 100) returned Pose(pan: 120960, tilt: -360, zoom: 100)

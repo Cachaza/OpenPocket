@@ -1,0 +1,95 @@
+format 1 MJPEG
+frame 1 1280x720
+frame 2 1920x1080
+frame 3 720x1280
+frame 4 1080x1920
+frame 5 3840x2160
+format 2 frame-based H264
+frame 1 1280x720
+frame 2 1920x1080
+frame 3 720x1280
+frame 4 1080x1920
+frame 5 3840x2160
+VS 1 COMMIT format 1 frame 5 interval 333333 x 100ns
+sample 1
+0b 81: 64 00 (100)
+0d 81: c8 82 00 00 20 30 fb ff (33480, -315360)
+sample 2
+0b 81: 64 00 (100)
+0d 81: c8 82 00 00 20 30 fb ff (33480, -315360)
+sample 3
+0b 81: 64 00 (100)
+0d 81: c8 82 00 00 20 30 fb ff (33480, -315360)
+sample 4
+0b 81: 64 00 (100)
+0d 81: c8 82 00 00 20 30 fb ff (33480, -315360)
+sample 5
+0b 81: 64 00 (100)
+0d 81: c8 82 00 00 20 30 fb ff (33480, -315360)
+sample 6
+0b 81: 64 00 (100)
+0d 81: 60 81 00 00 20 30 fb ff (33120, -315360)
+sample 7
+0b 81: 64 00 (100)
+0d 81: c8 82 00 00 20 30 fb ff (33480, -315360)
+sample 8
+0b 81: 64 00 (100)
+0d 81: c8 82 00 00 20 30 fb ff (33480, -315360)
+sample 9
+0b 81: 64 00 (100)
+0d 81: 60 81 00 00 20 30 fb ff (33120, -315360)
+sample 10
+0b 81: 64 00 (100)
+0d 81: c8 82 00 00 20 30 fb ff (33480, -315360)
+sample 11
+0b 81: 64 00 (100)
+0d 81: 60 81 00 00 20 30 fb ff (33120, -315360)
+sample 12
+0b 81: 64 00 (100)
+0d 81: c8 82 00 00 20 30 fb ff (33480, -315360)
+sample 13
+0b 81: 64 00 (100)
+0d 81: 60 81 00 00 20 30 fb ff (33120, -315360)
+sample 14
+0b 81: 64 00 (100)
+0d 81: 60 81 00 00 20 30 fb ff (33120, -315360)
+sample 15
+0b 81: 64 00 (100)
+0d 81: 60 81 00 00 20 30 fb ff (33120, -315360)
+sample 16
+0b 81: 64 00 (100)
+0d 81: 60 81 00 00 20 30 fb ff (33120, -315360)
+sample 17
+0b 81: 64 00 (100)
+0d 81: 60 81 00 00 20 30 fb ff (33120, -315360)
+sample 18
+0b 81: 64 00 (100)
+0d 81: 60 81 00 00 20 30 fb ff (33120, -315360)
+sample 19
+0b 81: 64 00 (100)
+0d 81: 60 81 00 00 20 30 fb ff (33120, -315360)
+sample 20
+0b 81: 64 00 (100)
+0d 81: c8 82 00 00 20 30 fb ff (33480, -315360)
+Requested UHD 34323076 fps 30.00003000003
+Active matches request true frame duration 0.03333330000003333
+Delivered 3840 2160 34323076
+USB start at PTS offset 1.0126
+USB end by PTS offset 21.595466666666667
+appended 670 dropped 0 backpressure 0 largest PTS gap (s) 0.2593
+codec_name=hevc
+width=3840
+height=2160
+pix_fmt=yuv420p
+color_range=tv
+color_space=smpte170m
+color_transfer=bt709
+color_primaries=smpte170m
+avg_frame_rate=67000/2263
+duration=22.630000
+bit_rate=28258480
+nb_frames=670
+nb_read_frames=670
+decoded 670 nonincreasing 0 max gap 0.258334
+DTS packets 670 nonincreasing 0
+decode OK

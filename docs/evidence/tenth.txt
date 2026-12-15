@@ -1,0 +1,84 @@
+VC 0 descriptor: 0d 24 01 00 01 4e 00 00 6c dc 02 01 01
+VC 0 descriptor: 12 24 02 01 01 02 00 00 00 00 00 00 00 00 03 00 2a 00
+VC 0 descriptor: 0c 24 05 02 01 00 40 02 00 00 00 00
+VC 0 descriptor: 09 24 03 03 01 01 00 02 00
+VC 0 descriptor: 1a 24 06 06 a2 9e 76 41 de 04 47 e3 8b 2b f4 34 1a ff 00 3b 02 01 02 01 03 00
+saved 100 target 110
+out 0.000000 100
+out 0.035176 100
+out 0.073008 100
+out 0.109161 109
+out 0.147996 109
+out 0.185206 109
+out 0.223486 109
+out 0.260958 109
+out 0.297336 109
+out 0.333253 109
+out 0.371363 109
+out 0.410109 109
+out 0.445756 109
+out 0.483869 109
+out 0.522557 109
+out 0.560956 109
+out 0.599151 109
+out 0.633476 109
+out 0.668722 109
+out 0.704033 109
+out 0.744789 109
+out 0.778887 109
+out 0.817627 109
+out 0.855866 109
+out 0.893478 109
+out 0.929301 109
+out 0.966961 109
+out 1.004063 109
+return 0.000000 109
+return 0.037180 109
+return 0.076180 109
+return 0.113667 109
+return 0.152497 109
+return 0.187883 109
+return 0.223880 109
+return 0.259973 109
+return 0.298304 109
+return 0.337093 100
+return 0.375324 100
+return 0.410560 100
+return 0.448563 100
+return 0.486473 100
+return 0.522986 100
+return 0.561137 100
+return 0.596980 100
+return 0.637408 100
+return 0.672073 100
+return 0.711031 100
+return 0.749532 100
+return 0.787397 100
+return 0.824071 100
+return 0.860276 100
+return 0.900749 100
+return 0.938630 100
+return 0.977153 100
+return 1.013204 100
+Requested UHD 420v fps 30.00003000003
+Active after start <AVCaptureDeviceFormat> 'vide'/'420v' 3840x2160, { 30.00 25.00 24.00 fps }, supports Edge Light 0.03333330000003333
+Delivered 3840 2160 34323076
+USB start at PTS offset 1.0084333333333333
+USB end by PTS offset 3.0428333333333333
+appended 128 dropped 0 backpressure 0 largest PTS gap (s) 0.041833333333333333
+codec_name=hevc
+width=3840
+height=2160
+pix_fmt=yuv420p
+color_range=tv
+color_space=smpte170m
+color_transfer=bt709
+color_primaries=smpte170m
+avg_frame_rate=76800/2447
+duration=4.075000
+bit_rate=27971029
+nb_frames=128
+nb_read_frames=128
+decoded 128 nonincreasing 0 max gap 0.041667
+DTS packets 128 nonincreasing 0
+decode OK

@@ -1,0 +1,40 @@
+After app relaunch, recording and Left
+AXButton Stop
+AXButton OpenPocket verification
+AXStaticText 32.3°
+AXStaticText -0.1°
+AXStaticText Pocket 3   ·   3840 × 2160   ·   30 fps
+0b 81: 64 00 (100)
+0d 81: 38 c6 01 00 98 fe ff ff (116280, -360)
+AXButton OpenPocket verification
+0
+After recalling saved position
+AXButton Stop
+AXButton OpenPocket verification
+AXStaticText 33.5°
+AXStaticText -0.1°
+AXStaticText Pocket 3   ·   3840 × 2160   ·   30 fps
+0b 81: 64 00 (100)
+0d 81: 18 d7 01 00 98 fe ff ff (120600, -360)
+AXButton Stop
+0
+AXStaticText 258 frames · 0 dropped · longest gap 67 ms
+AXStaticText Near target. Check the live framing.
+AXStaticText 33.5°
+AXStaticText -0.1°
+codec_name=hevc
+width=3840
+height=2160
+pix_fmt=yuv420p
+color_range=tv
+color_space=unknown
+color_transfer=unknown
+color_primaries=unknown
+avg_frame_rate=77400/2593
+duration=8.643333
+bit_rate=28869915
+nb_frames=258
+nb_read_frames=258
+decoded 258 nonincreasing 0 max gap 0.066667
+DTS packets 258 nonincreasing 0
+decode OK
