@@ -60,6 +60,28 @@ final class StudioLaunchTests: XCTestCase {
         XCTAssertFalse(take.receive(recording,enabled:true)); XCTAssertFalse(take.receive(idle,enabled:true))
     }
 
+    func testTakeRetainsBriefMuteUntilNextRecording() {
+        var b = [UInt8](repeating: 0, count: 60)
+        b[4] = 1; b[57] = 1
+        let idle = PocketVideoStatus(push: b[...])
+        var check = TakeAudioCheck()
+        check.receive(idle, muted: true)
+        XCTAssertNil(check.firstMute)
+        b[0] = 0x81; b[29] = 98; b[30] = 1 // second 354 in the sustained test
+        let recording = PocketVideoStatus(push: b[...])
+        check.receive(recording, muted: nil)
+        XCTAssertNil(check.firstMute)
+        check.receive(recording, muted: true)
+        check.receive(recording, muted: false)
+        check.receive(nil, muted: nil)
+        b[29] += 1
+        check.receive(PocketVideoStatus(push: b[...]), muted: true)
+        check.receive(idle, muted: false)
+        XCTAssertEqual(check.firstMute, 354)
+        check.receive(recording, muted: false)
+        XCTAssertNil(check.firstMute)
+    }
+
     func testSDTransferUsesWholeLength() throws {
         let rollover = Int64(UInt32.max)+1
         XCTAssertEqual(try PocketClip.transferSize(listed:42,total:42),42)

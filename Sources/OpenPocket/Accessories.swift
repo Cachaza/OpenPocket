@@ -32,6 +32,7 @@ final class StatusReceiver: NSObject, ObservableObject, CBCentralManagerDelegate
         didSet { UserDefaults.standard.set(autoImport, forKey: "autoImportSD") }
     }
     private var take = TakeImport()
+    private(set) var takeAudio = TakeAudioCheck()
     @Published private(set) var settingMessage = ""
     @Published private(set) var wifiConnected = false
     @Published private(set) var videoStatus: PocketVideoStatus?
@@ -143,7 +144,7 @@ final class StatusReceiver: NSObject, ObservableObject, CBCentralManagerDelegate
         pocketMic = nil; channels = nil
         if previewSize != nil { onPicture?(nil) }
         decodedPictures = 0; previewSize = nil; previewMessage = ""
-        wirelessPose = nil; lens = nil; wirelessMeter = nil; settingConfirmed = false; take = TakeImport()
+        wirelessPose = nil; lens = nil; wirelessMeter = nil; settingConfirmed = false; take = TakeImport(); takeAudio = TakeAudioCheck()
         videoStatus = nil; videoFormat = nil; color = nil; sdPending = false
         sdMessage = wasBusy ? "Connection lost during SD recording. Check the Pocket and stop it there if necessary." : ""
         wifiConnected = false; wifiName = nil; wifiExposure = nil
@@ -181,6 +182,7 @@ final class StatusReceiver: NSObject, ObservableObject, CBCentralManagerDelegate
             }
             if status?.state != videoStatus?.state, !sdPending, status != nil { sdMessage = "" }
             videoStatus = status
+            takeAudio.receive(status, muted: pocketMic?.muted)
             if take.receive(status, enabled: autoImport) {
                 do { try importLatest() } catch { importStatus = error.localizedDescription }
             }
@@ -234,7 +236,9 @@ final class StatusReceiver: NSObject, ObservableObject, CBCentralManagerDelegate
             exposureMode = mode == 1 ? "Automatic" : mode == 4 ? "Manual" : nil
             if wifiExposure == nil { wifiExposure = exposureMode }
         case .channels(let value): channels = value
-        case .mic(let value): pocketMic = value
+        case .mic(let value):
+            pocketMic = value
+            takeAudio.receive(videoStatus, muted: value?.muted)
         case .exposure(let reading):
             if wifiReading != reading { wifiReading = reading }
         case .whiteBalance(let value):

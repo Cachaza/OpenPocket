@@ -55,6 +55,7 @@ extension Studio {
         result["wifiConnecting"] = receiver.wifiActive && !receiver.wifiConnected
         result["autoJoin"] = receiver.autoJoin
         result["cameraMicMuted"] = receiver.pocketMic?.muted
+        result["sdFirstMuteSecond"] = receiver.takeAudio.firstMute
         result["cameraMicGainRangeDB"] = [CameraSetting.gainRange.lowerBound,CameraSetting.gainRange.upperBound]
         result["cameraMicGainDB"] = receiver.pocketMic?.gain
         result["cameraChannels"] = receiver.channels?.label

@@ -54,7 +54,7 @@ public enum Discovery {
               "tracking":"Use dji_tracking select with normalized unrotated top-left x,y,width,height, minimum 0.09 per side. Inspect tracking and cameraTarget. Confirm the box visually. Stop and wait for idle. Unlock Aim in the app.",
               "exposure":"camera_setting accepts one change per call. Check cameraSettingPending then cameraSettingStatus and the readback. Manual before ISO or shutterDenominator. Auto before evThirds.",
               "audio":"camera_setting micMuted and micGainDB affect the Pocket. microphone affects the Mac mix only. No headphones feed over Wi-Fi.",
-              "SD":"Check sdCanStart, storage, camera microphone and profile. sd_record start. Verify sdState Recording and advancing sdSeconds. Stop then wait for Idle and sdWriting false. If autoImport is false, use import_latest. Inspect importStatus. Check split files separately.",
+              "SD":"Check sdCanStart, storage, camera microphone and profile. If sdFirstMuteSecond appears during a take, review sound there even after unmuting. sd_record start. Verify sdState Recording and advancing sdSeconds. Stop then wait for Idle and sdWriting false. If autoImport is false, use import_latest. Inspect importStatus. Check split files separately.",
               "Mac":"USB live required. Check audioSignal, input and codec. record start, verify recording, then record stop and wait for finalizing false. Check lastTake. Look bake affects Mac files only."
             ]
         default:
@@ -64,7 +64,7 @@ public enum Discovery {
             if yes("cameraMicMuted") { issues.append("Pocket microphone muted.") }
             if usb && (yes("macMuted") || s["audioSignal"] as? Bool == false) { issues.append("Check Mac mix and source signal.") }
             if yes("cameraControl") { issues.append("Gimbal protected. Stop tracking and re-enable Aim locally to move.") }
-            var info = fields("error","wifiStatus","wirelessStatus","sdStatus","tracking","cameraSettingStatus","importStatus","wirelessSceneStatus","audioRouteNote","sdState","sdWriting","recording","drops","cameraRemainingSeconds")
+            var info = fields("sdFirstMuteSecond","error","wifiStatus","wirelessStatus","sdStatus","tracking","cameraSettingStatus","importStatus","wirelessSceneStatus","audioRouteNote","sdState","sdWriting","recording","drops","cameraRemainingSeconds")
             info["checks"] = issues
             return info
         }

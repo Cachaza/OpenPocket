@@ -11,12 +11,12 @@ from pathlib import Path
 helper = "dist/OpenPocket.app/Contents/MacOS/OpenPocketMCP"
 
 
-def call(name="status", **values):
+def call(tool="status", **values):
     requests = [
         {"id": 0, "method": "initialize", "params": {"protocolVersion": "2025-11-25",
          "clientInfo": {"name": "TakeCheck", "version": "1"}, "capabilities": {}}},
         {"method": "notifications/initialized"},
-        {"id": 1, "method": "tools/call", "params": {"name": name, "arguments": values}},
+        {"id": 1, "method": "tools/call", "params": {"name": tool, "arguments": values}},
     ]
     lines = "".join(json.dumps(dict(r, jsonrpc="2.0")) + "\n" for r in requests)
     output = subprocess.check_output([helper], input=lines, text=True)

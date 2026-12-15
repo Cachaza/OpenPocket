@@ -18,3 +18,21 @@ struct TakeImport {
         return true
     }
 }
+
+/// Latch the first reported mute even if the Pocket is unmuted before
+/// the operator next looks at the monitor. Elapsed time is in SD seconds.
+struct TakeAudioCheck {
+    private var recording = false
+    private(set) var firstMute: Int?
+
+    mutating func receive(_ state: PocketVideoStatus?, muted: Bool?) {
+        guard let state, state.isVideo else { return }
+        if state.state == .recording {
+            if !recording { firstMute = nil }
+            recording = true
+            if muted == true && firstMute == nil { firstMute = state.elapsed }
+        } else if state.state == .idle {
+            recording = false
+        }
+    }
+}

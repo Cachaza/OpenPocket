@@ -46,11 +46,11 @@
 | Native camera colour | Partly verified | D-Log M and Normal confirmed by query and independent status. HLG untested. |
 | Wi-Fi control | Partly verified | Bluetooth-assisted network join via MCP and automatic reconnection on app launch verified with an existing pairing and live USB. First-time pairing, camera cold boot and physical USB reconnection still need checks. |
 | [Wireless monitoring](standalone.md) | Verified on one Pocket 3 | 1280 × 720 H.264 over direct Wi-Fi, including while recording to SD. No wireless audio monitoring. Rapid reconnection may need time for a keyframe or a retry. |
-| [Wireless presets](wireless-scenes.md) | Implemented | Local thumbnails, framing, optional native settings and opt-in automatic restoration. Cross-day accuracy and power cycling need validation. |
+| [Wireless presets](wireless-scenes.md) | Verified on one Pocket 3 | Saved thumbnail and native settings, restored zoom, changed the framing, quit and reconnected. Automatic restoration returned within 0.1°. Cross-day accuracy and camera power cycling need validation. |
 | [Wireless lens](studio.md) | Partly verified | 1× to about 1.1× and back with camera readback. The camera acknowledged focus. Optical sharpness is unverified. |
-| Wireless microphone indicator | Partly verified | The reported level responded to mute and unmute. No calibrated scale or wireless playback. |
+| Wireless microphone indicator | Partly verified | The indicator responded to mute and unmute. A brief mute during recording left a timestamp in the window and MCP. No calibrated scale or wireless playback. |
 | Automatic D-Log M monitor | Implemented | Requires a user-supplied conversion. Synthetic render test passes. Compare with an editor before relying on colour. |
-| Wireless import | Verified on one clip | Latest MP4 imported, length matched, audio and video decoded. Duplicate refused. Older and split takes require mounted import. |
+| Wireless import | Verified on one Pocket 3 | A short take imported automatically. A 7.63 GB long take imported on retry with the updated size parser. All 35,960 video frames and stereo audio decoded. Check older and split takes on the card. |
 | Other Pocket models | Unavailable | Explicit single-model matching prevents accidental writes to unrelated devices. |
 
 

@@ -52,6 +52,11 @@ struct CardTransport: View {
                     } else { Text("Check SD card") }
                 }.frame(maxWidth: .infinity, alignment: .trailing)
             }.padding(.horizontal, StudioLayout.padding).frame(minHeight: StudioLayout.transportHeight)
+            if let second = receiver.takeAudio.firstMute {
+                Label(String(format: "Pocket reported mute at %02d:%02d · Check the SD audio", second / 60, second % 60),
+                      systemImage: "mic.slash.fill")
+                    .font(.caption.monospacedDigit()).foregroundStyle(.orange)
+            }
             Group {
                 if !error.isEmpty { Text(error).foregroundStyle(.orange) }
                 else if receiver.downloading || !receiver.importStatus.isEmpty && !receiver.cardBusy { Text(receiver.importStatus) }
