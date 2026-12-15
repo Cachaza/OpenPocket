@@ -2,7 +2,18 @@
 
 Use a known-good data cable, adequate free disk space and a secure mount with full head clearance. Keep other tracking apps and the camera's ActiveTrack off during baseline tests. Do not rely on an untested recording path for an irreplaceable take.
 
-## Before the first shoot
+## Before you press Record
+
+- [ ] Check the camera has room to turn. Confirm the preview is live and the right microphone is unmuted.
+- [ ] Check where the file will go and how much space is left. Record a short clip and play it back with sound.
+- [ ] If using tracking, lean sideways. Confirm the camera follows you and the box stays on you.
+
+For a first recording, use the [recording guide](guide.md).
+
+## Hardware tests
+
+<details>
+<summary>USB Webcam setup</summary>
 
 - [ ] Note camera model, firmware, macOS build, cable/dock, camera orientation, lighting and microphone. Mark the mount and a fixed object at the edge and center of the intended composition.
 - [ ] Choose Webcam on the camera. Confirm **Pocket 3 · 3840 × 2160 · 30 fps** and a moving preview. With no Pocket, expect a connection message. A second non-DJI webcam must never receive control writes.
@@ -24,7 +35,10 @@ Use a known-good data cable, adequate free disk space and a secure mount with fu
 - [ ] Optional BLE testing requires a paired/advertising device. Compare the last reported battery and recording state with the camera. No status is an unresolved connection, not 0% or idle. Bluetooth alone does not provide SD control.
 - [ ] For a provisioned CMIO build, verify the signing identities and sender access policy, approve the extension, enable sharing, open OBS and select OpenPocket Camera. Compare orientation and delay. Stop sharing and confirm no further frames. Test client restart and contention before distribution.
 
-## Pocket settings and histogram
+</details>
+
+<details>
+<summary>Pocket settings and histogram</summary>
 
 - [ ] With USB live and Wi-Fi connected, verify the camera name. Note the original exposure mode, compensation, WB mode and remembered manual temperature. Confirm ISO and shutter against the Pocket where available.
 - [ ] In Auto exposure, move compensation one step and back. Verify the camera readback after each change. Apply a supported manual WB, restore the original manual value, then restore Auto if originally enabled.
@@ -33,7 +47,10 @@ Use a known-good data cable, adequate free disk space and a secure mount with fu
 - [ ] Change settings on the touchscreen and use Refresh. Disconnect Wi-Fi and verify stale readings disappear. Confirm Mac adjustments still work without changing the camera.
 - [ ] Compare the histogram before and after a Mac exposure correction. Check edge peaks against clipping warnings. Reset the correction before recording.
 
-## Direct Mic 2 and monitor checks
+</details>
+
+<details>
+<summary>Direct Mic 2 and monitor checks</summary>
 
 - [ ] Start with the camera idle. Verify the wireless link and volume bar on the Pocket. Unmute on the Osmo itself and speak into the transmitter. Connect the camera in Webcam mode and select **Capture → Use Pocket audio**. The meter should show 48 kHz and two channels. Check both readings. A flat meter is a failed check.
 - [ ] Leave the Osmo unmuted. Compare the meter with the transmitter muted and unmuted. If both channels stay at −∞, compare with the transmitter off and the Pocket’s internal microphones. Check the same input in macOS Sound settings and in the independent audio diagnostic. Do not rely on USB audio until a test file plays back. Use a separate powered DJI receiver if available or select a verified external microphone.
@@ -44,7 +61,10 @@ Use a known-good data cable, adequate free disk space and a secure mount with fu
 - [ ] With the camera unmuted, speak with one transmitter on, off, then on again. Check the estimated source after two seconds of consistent sound. Test camera mute separately. Verify local mute leaves the input meter working and silences the recorded file.
 - [ ] If available, connect a USB DJI Mic receiver while idle and verify the previous route returns on removal. Test manual override and Video only. Disconnect during a disposable take and check the warning, file finalization and audio gap.
 
-## Controls for a solo take
+</details>
+
+<details>
+<summary>Controls for a solo take</summary>
 
 - [ ] Save two nearby scenes using ⌘S. Recall with ⌥1 and ⌥2, then compare against their thumbnails. At rest, check **Save scene** stays enabled despite small feedback jitter. While jogging, confirm it disables. Test instant recall and timed recall on nearby presets. Compare the last reading and thumbnail after a reconnect.
 - [ ] On the Pocket, check focus mode and disable Product Showcase if it keeps preferring foreground objects. Click to inspect your eyes. Compare peaking and clipping overlays with the unmodified file.
@@ -54,7 +74,10 @@ Use a known-good data cable, adequate free disk space and a secure mount with fu
 - [ ] Run the [MCP monitor test](automation.md). Verify the window follows the client. Disable Local MCP and confirm calls fail. Check the Mac recording state separately.
 - [ ] While protected, confirm that drag, wheel, arrows, scene shortcuts, MCP aim and auto-restore never request a move. After returning to Manual, drag a subject right, then back, including at a higher zoom. Check rotated and mirrored views. Stop if movement is unexpected. Never resist a motor.
 
-## Repeat the automated evidence
+</details>
+
+<details>
+<summary>Repeat the automated evidence</summary>
 
 Run from the checkout with OpenPocket closed. The tests below use the webcam and discard the temporary MOV and thumbnails. They never turn on microphone monitoring.
 
@@ -82,7 +105,10 @@ OPENPOCKET_HARDWARE=1 OPENPOCKET_AUTORESTORE=1 swift test --filter HardwareTests
 OPENPOCKET_HARDWARE=1 OPENPOCKET_KEYFRAMES=1 swift test --filter HardwareTests.testSingleStepKeyframesAndReturn
 ```
 
-## Standalone probes
+</details>
+
+<details>
+<summary>Standalone probes</summary>
 
 The following path is separate from the GUI. Select an unused filename for each MOV. Local files remain until you remove them. Camera permission may be attributed to your terminal or IDE.
 
@@ -100,7 +126,10 @@ probe="$PWD/.build/diagnostics"
 
 For movement testing only, append `--move-return`, `--zoom-return` or `--zoom-tenth-return` to the capture invocation whose last argument is the uvc tool. These command a reported PT step, one raw zoom step or one tenth of the base zoom value and attempt restoration. For the read-only UHD 60 diagnostic, use `"$probe/capture" uyvy.mov "$probe/uvc" --uyvy`. This timed out on the tested Mac. Confirm 420v recovery afterwards. No diagnostic launches or depends on Pocket+.
 
-## Standalone Video and SD recording
+</details>
+
+<details>
+<summary>Standalone Video and SD recording</summary>
 
 - [ ] Select ordinary Video, check format and free card time on the Pocket, unplug USB and join the Pocket network. Confirm the preview moves. Verify the app labels preview and SD formats separately.
 - [ ] With the head clear, note both wireless angles. Choose Aim, move one degree and return. Verify feedback. Check drag direction, mirroring and rotation.
@@ -110,10 +139,15 @@ For movement testing only, append `--move-return`, `--zoom-return` or `--zoom-te
 - [ ] Import the latest SD clip. Review video, audio, sync and colour. Check that the SD copy remains and duplicate import cannot overwrite the local file.
 - [ ] Reconnect promptly and after camera power cycling. If status is unknown during a take, check and stop on the camera itself. Qualify 4K60 and sustained recordings separately before relying on them.
 
-## Repeatability and sustained recording
+</details>
+
+<details>
+<summary>Repeatability and sustained recording</summary>
 
 - [ ] In **Automate**, save a framing and a second scene with camera settings. Change zoom, exposure and gain, recall and compare the thumbnail edges and camera readbacks. Test reconnect, relaunch and a next-day camera power cycle with automatic restoration enabled on a secure mount.
 - [ ] Alternate a near and a distant textured subject. Check sharpness in a full-resolution original after selecting each focus point. Repeat with mirror and rotation.
 - [ ] Import a compatible D-Log M conversion cube under **Adjust**. Switch between Normal and D-Log M. Check that the conversion engages only for D-Log M and that the original stays flat.
 - [ ] Test speech, silence and mute separately. Verify audio in the original. A wireless camera indicator cannot establish audio quality.
 - [ ] Turn on **Import latest clip after recording**. Record with tracking, confirm idle and compare imported duration against the entire take. Inspect all card segments. Review audio sync near both ends. Test again at the longest intended duration with space, battery and temperature checked.
+
+</details>

@@ -8,3 +8,4 @@ dist/
 __pycache__/
 *.MP4
 *.mp4
+!docs/media/OpenPocket-demo.mp4

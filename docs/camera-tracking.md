@@ -4,7 +4,7 @@ For ordinary Video with USB unplugged, see [wireless framing and ActiveTrack](wi
 
 ## Select the target on the Mac
 
-Keep USB video live and the gimbal clear. Use [Bluetooth-assisted joining](../README.md#change-settings-on-the-camera) or join the Pocket’s Wi-Fi in macOS and choose **Tracking → Connect Wi-Fi control**. Allow Local Network access. Verify the camera name and choose **Pocket** in the gimbal menu. Manual mode reserves drags for reframing.
+Keep USB video live and the gimbal clear. Use [Bluetooth-assisted joining](guide.md#change-settings-on-the-camera) or join the Pocket’s Wi-Fi in macOS and choose **Tracking → Connect Wi-Fi control**. Allow Local Network access. Verify the camera name and choose **Pocket** in the gimbal menu. Manual mode reserves drags for reframing.
 
 Drag between opposite corners around a subject. The white selection becomes a request on release. The green overlay comes from the Pocket. Check that the box stays on the intended subject as they move. **Track center** sends a fixed rectangle and can acquire the background. Click once to exit magnification before drawing. Disable radial correction or hold **Compare original** for undistorted coordinates. OpenPocket clips to the image and requires both dimensions to cover at least 9% of the corresponding frame dimension, based on [OpenCine’s Mimo observations](https://github.com/erik-sutton95/OpenCine/blob/61b04db48166ca7b766f5a85b3ed38948c11d47b/Sources/OpenCineCameraVocabulary/TrackingBox.swift#L4-L22). This is an application check, not a measured firmware limit.
 
