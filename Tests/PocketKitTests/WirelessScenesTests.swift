@@ -17,6 +17,20 @@ final class WirelessScenesTests: XCTestCase {
                                            kelvin: 4200, channels: PocketChannels.mono.rawValue,
                                            mic: .init(gain: 1, muted: true))
 
+    func testFocusModeInRecordingPresetsIsOptionalAndPreflighted() throws {
+        let legacy = try JSONDecoder().decode(WirelessSettings.self, from: JSONEncoder().encode(automatic))
+        XCTAssertNil(legacy.focusMode)
+        var saved = automatic, current = automatic
+        saved.focusMode = .single
+        current.focusMode = .continuous
+        XCTAssertTrue(try legacy.changes(from: current, fps: frame.fps).isEmpty)
+        XCTAssertTrue(try saved.changes(from: saved, fps: frame.fps).isEmpty)
+        XCTAssertThrowsError(try saved.changes(from: legacy, fps: frame.fps))
+        let decoded = try JSONDecoder().decode(WirelessSettings.self, from: JSONEncoder().encode(saved))
+        XCTAssertTrue(decoded.summary.contains("AF-S"))
+        XCTAssertEqual(try decoded.changes(from: current, fps: frame.fps), [.focusMode(.single)])
+    }
+
     func testAtomicRoundTripAndDeviceSeparation() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }

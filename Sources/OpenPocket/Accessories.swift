@@ -25,6 +25,12 @@ final class StatusReceiver: NSObject, ObservableObject, CBCentralManagerDelegate
     @Published private(set) var changingSetting = false
     @Published private(set) var settingConfirmed = false
     @Published private(set) var lens: PocketLens?
+    @Published private(set) var focusMode: PocketFocusMode?
+    @Published private(set) var pendingFocusMode: PocketFocusMode?
+    var focusModeReady: Bool {
+        wifiConnected && focusMode != nil && (hasUSB || videoStatus?.isVideo == true)
+            && tracking == .idle && !requestingTarget && !sdPending && !changingSetting && !downloading
+    }
     var wirelessZoom: Double? { lens?.factor }
     var zoomRange: ClosedRange<Double>? { lens?.range }
     @Published private(set) var wirelessMeter: PocketMeter?
@@ -52,6 +58,7 @@ final class StatusReceiver: NSObject, ObservableObject, CBCentralManagerDelegate
     var onPicture: ((CVPixelBuffer?) -> Void)?
     var cardBusy: Bool { sdPending || videoStatus.map { $0.isVideo && ($0.state != .idle || $0.writing) } == true }
     private var link: PocketLink?
+    var wifiSession: ObjectIdentifier? { link.map(ObjectIdentifier.init) }
     @Published private(set) var pocketMic: PocketMicState?
     @Published private(set) var channels: PocketChannels?
     @Published private(set) var autoJoin = false
@@ -142,6 +149,7 @@ final class StatusReceiver: NSObject, ObservableObject, CBCentralManagerDelegate
         joining?.cancel(); joining = nil; expectedName = nil
         link?.disconnect(); link = nil
         pocketMic = nil; channels = nil
+        focusMode = nil; pendingFocusMode = nil
         if previewSize != nil { onPicture?(nil) }
         decodedPictures = 0; previewSize = nil; previewMessage = ""
         wirelessPose = nil; lens = nil; wirelessMeter = nil; settingConfirmed = false; take = TakeImport(); takeAudio = TakeAudioCheck()
@@ -244,9 +252,11 @@ final class StatusReceiver: NSObject, ObservableObject, CBCentralManagerDelegate
         case .whiteBalance(let value):
             balance = value
         case .lens(let current): lens = current
+        case .focusMode(let mode): focusMode = mode
         case .meter(let current):
             if wirelessMeter != current { wirelessMeter = current }
         case .settingResult(let detail, let confirmed):
+            pendingFocusMode = nil
             settingConfirmed = confirmed
             changingSetting = false
             settingMessage = detail
@@ -271,7 +281,11 @@ final class StatusReceiver: NSObject, ObservableObject, CBCentralManagerDelegate
 
     func apply(_ setting: CameraSetting) throws {
         guard let link, wifiConnected else { throw PocketError("Connect Wi-Fi control first.") }
+        if case .focusMode = setting, !focusModeReady {
+            throw PocketError("Use Video or USB Webcam with Wi-Fi. Stop tracking and wait for an autofocus report and any pending changes or transfer.")
+        }
         try link.apply(setting)
+        if case .focusMode(let mode) = setting { pendingFocusMode = mode }
         settingConfirmed = false
         changingSetting = true
         settingMessage = "Waiting for Pocket confirmation…"

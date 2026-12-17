@@ -9,6 +9,75 @@ final class PocketLinkTests: XCTestCase {
     private let locked: [UInt8] = [85,17,4,146,1,2,6,160,192,2,165,0,1,5,160,78,254]
     private let idle: [UInt8] = [85,17,4,146,1,2,6,160,192,2,165,0,0,5,160,146,164]
 
+    func testAutofocusEncodingIsIndependentOfZoom() throws {
+        var bytes = [UInt8](repeating: 0, count: 47)
+        XCTAssertNil(PocketFocusMode(lensState: bytes))
+        for mode in PocketFocusMode.allCases {
+            let code: UInt8 = mode == .single ? 1 : 2
+            let setting = CameraSetting.focusMode(mode)
+            XCTAssertEqual(setting.command, 0x24)
+            XCTAssertEqual(try setting.payload(current: nil), [code])
+            XCTAssertNil(setting.query)
+            for value in [code, 0xb0 | code] {
+                bytes[0] = value
+                XCTAssertNil(PocketLens(bytes))
+                XCTAssertEqual(PocketFocusMode(lensState: bytes), mode)
+            }
+        }
+        XCTAssertNil(PocketFocusMode(lensState: Array(bytes.dropLast())))
+        XCTAssertNil(PocketFocusMode(lensState: bytes + [0]))
+        bytes[0] = 0xff
+        XCTAssertNil(PocketFocusMode(lensState: bytes))
+    }
+
+    @MainActor func testFocusRequiresMatchingAckAndLensReportInEitherOrder() throws {
+        var results = [Bool]()
+        let link = PocketLink { if case .settingResult(_, let confirmed) = $0 { results.append(confirmed) } }
+        // Replay the datalink handshake and inbound DUML frames without a socket.
+        var encoder = LinkEncoder(session: 0x1234, base: 0x7180)
+        try link.process(XCTUnwrap(LinkPacket(encoder.hello(), session: encoder.session)))
+        try link.process(XCTUnwrap(LinkPacket(Data(header + [UInt8](repeating: 0, count: 26)), session: encoder.session)))
+        func receive(_ id: UInt16, _ code: UInt8, _ body: [UInt8], source: UInt8 = 1, group: UInt8 = 2, flags: UInt8 = 0xc0) throws {
+            var message = Array(TelemetryDecoder.cameraPacket(sequence: id, command: code, payload: body,
+                                                            receiver: source, group: group, flags: flags).dropLast(2))
+            message.swapAt(4,5)
+            let crc = TelemetryDecoder.checksum(message[...], seed: UInt16(0x3692), polynomial: 0x8408)
+            message += [UInt8(truncatingIfNeeded: crc), UInt8(crc >> 8)]
+            var packet: [UInt8] = [UInt8(message.count + 8),0x80,0x34,0x12,0,0,3]
+            packet.append(packet.reduce(0,^))
+            try link.process(XCTUnwrap(LinkPacket(Data(packet + message), session: encoder.session)))
+        }
+        func report(_ value: UInt8) throws {
+            let name = Array("cam_lens_state".utf8)
+            var topic = [UInt8](repeating: 0, count: 15)
+            topic[0] = 2; topic[1] = 6; topic[13] = UInt8(name.count)
+            topic += name + [0,0,0,0,0,0,47,0,value]
+            try receive(0, 0x99, topic + [UInt8](repeating: 0, count: 46), source: 0x28, group: 0, flags: 0)
+        }
+        let name = Array("OsmoPocket3-Test".utf8)
+        try receive(0xa000, 7, [0,UInt8(name.count)] + name, source: 7, group: 7)
+        try receive(0xa001, 0xa5, [0,0,0,0])
+        XCTAssertThrowsError(try link.apply(.focusMode(.single)))
+        try report(0xb2)
+        XCTAssertThrowsError(try link.apply(.focusMode(.continuous)))
+        // Startup reserves one refresh ID and four topic subscriptions after status.
+        try link.apply(.focusMode(.single))
+        try receive(0xa007, 0x24, [0])
+        try report(0xb2)
+        XCTAssertTrue(results.isEmpty)
+        try report(0xb1)
+        XCTAssertEqual(results, [true])
+        try link.apply(.focusMode(.continuous))
+        try report(0xb2)
+        try receive(0xa007, 0x24, [0])
+        XCTAssertEqual(results, [true])
+        try receive(0xa008, 0x24, [0])
+        try link.apply(.focusMode(.single))
+        try receive(0xa009, 0x24, [1])
+        try report(0xb1)
+        XCTAssertEqual(results, [true,true,false])
+    }
+
     func testReplyCanEchoPreviousTargetWhileIdle() throws {
         let messages = LinkMessage.parse([1,2,3] + locked + idle)
         XCTAssertEqual(messages.count, 2)

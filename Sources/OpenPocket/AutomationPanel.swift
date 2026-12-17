@@ -11,6 +11,12 @@ struct AutomationPanel: View {
             Text("Trusted apps on this Mac can move the camera, record, change settings and import clips.")
                 .font(.caption).foregroundStyle(.secondary)
             if studio.port != nil {
+                Toggle("Allow virtual camera start this session", isOn: $studio.allowRemoteSharing)
+                    .toggleStyle(.switch).controlSize(.small)
+                Toggle("Share preview frames", isOn: Binding(get: { studio.shareMCPFrames }, set: studio.setFrameSharing))
+                    .toggleStyle(.switch).controlSize(.small)
+                Text("Clients can request a JPEG of the live view and may send it to their AI provider.")
+                    .font(.caption).foregroundStyle(.secondary)
                 HStack {
                     Button("Copy config", systemImage: "doc.on.doc") { copy(false) }
                     Button("Copy AI prompt", systemImage: "text.bubble") { copy(true) }
@@ -23,7 +29,7 @@ struct AutomationPanel: View {
                     Spacer()
                     Button("Clear") { studio.activity.removeAll(); studio.remoteChange = nil }.disabled(studio.activity.isEmpty)
                 }
-                if studio.activity.isEmpty { Text("No changes this session").foregroundStyle(.secondary) }
+                if studio.activity.isEmpty { Text("No activity this session").foregroundStyle(.secondary) }
                 LazyVStack(alignment: .leading, spacing: StudioLayout.padding) {
                     ForEach(studio.activity.reversed(), id: \.id) { item in
                         HStack(alignment: .firstTextBaseline) {

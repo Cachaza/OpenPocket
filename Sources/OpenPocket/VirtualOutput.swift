@@ -4,13 +4,32 @@ import CoreMediaIO
 import PocketKit
 import SystemExtensions
 
+enum CameraDestination: String, CaseIterable {
+    case openPocket = "OpenPocket Camera"
+    case obs = "OBS Virtual Camera"
+
+    var uid: String {
+        switch self {
+        case .openPocket: "A68D4F22-E684-45F9-B52D-2A85EF65DB92"
+        // OBSCameraDeviceUUID in OBS 32.2.1's signed camera extension Info.plist.
+        case .obs: "7626645E-4425-469E-9D8B-97E0FA59AC75"
+        }
+    }
+
+    var setup: String {
+        switch self {
+        case .openPocket: "Activate the signed OpenPocket extension in Applications, then approve it in System Settings."
+        case .obs: "Install OBS and enable OBS Virtual Camera in System Settings → General → Login Items & Extensions → Camera Extensions. Stop virtual output in OBS first."
+        }
+    }
+}
+
 /// Optional CMIO output. Nothing is published until the user explicitly starts sharing.
 final class VirtualOutput {
-    static let uid = "A68D4F22-E684-45F9-B52D-2A85EF65DB92"
     private let device: CMIODeviceID
     private let stream: CMIOStreamID
     private let queue: CMSimpleQueue
-    private var pool: CVPixelBufferPool
+    private let pool: CVPixelBufferPool
     static let size = CGSize(width: 1920, height: 1080)
     private static let duration = CMTime(value: 1, timescale: 30)
 
@@ -29,23 +48,38 @@ final class VirtualOutput {
         guard result == 0, used == size else { return [] }
         return values
     }
-    static func findDevice() -> CMIODeviceID? {
+    static func findDevice(_ destination: CameraDestination) -> CMIODeviceID? {
         ids(CMIOObjectID(kCMIOObjectSystemObject), kCMIOHardwarePropertyDevices).first { id in
             var address = address(kCMIODevicePropertyDeviceUID)
             var uid: Unmanaged<CFString>?
             var used: UInt32 = 0
             guard CMIOObjectGetPropertyData(id, &address, 0, nil, UInt32(MemoryLayout.size(ofValue: uid)), &used, &uid) == 0,
                   let value = uid?.takeRetainedValue() else { return false }
-            return (value as String).caseInsensitiveCompare(Self.uid) == .orderedSame
+            return (value as String).caseInsensitiveCompare(destination.uid) == .orderedSame
         }
     }
-    init() throws {
-        guard let device = Self.findDevice(),
+    init(_ destination: CameraDestination) throws {
+        guard let device = Self.findDevice(destination),
               let stream = Self.ids(device, kCMIODevicePropertyStreams).first(where: {
                   Self.ids($0, kCMIOStreamPropertyDirection) == [0]
-              }) else { throw PocketError("OpenPocket Camera sink unavailable. Check Camera Extensions in System Settings.") }
+              }) else { throw PocketError("\(destination.rawValue) sink unavailable. " + destination.setup) }
         self.device = device
         self.stream = stream
+        self.pool = try Self.makePool()
+        var ref: Unmanaged<CMSimpleQueue>?
+        // Register a queue callback even though our producer is capture-driven.
+        // A nil callback unregisters the reader on the OBS CMIO sink.
+        let queueStatus = CMIOStreamCopyBufferQueue(stream, { _,_,_ in }, nil, &ref)
+        guard queueStatus == noErr, let ref else {
+            throw PocketError("Virtual camera queue unavailable (\(queueStatus)). Stop other senders and restart sharing.")
+        }
+        queue = ref.takeRetainedValue()
+        let status = CMIODeviceStartStream(device, stream)
+        guard status == noErr else { throw PocketError("CMIO start failed (\(status)). Check the camera extension.") }
+    }
+    deinit { CMIODeviceStopStream(device, stream) }
+
+    static func makePool() throws -> CVPixelBufferPool {
         var pool: CVPixelBufferPool?
         let attributes: [String:Any] = [
             kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
@@ -56,22 +90,10 @@ final class VirtualOutput {
         guard CVPixelBufferPoolCreate(nil, nil, attributes as CFDictionary, &pool) == kCVReturnSuccess, let pool else {
             throw PocketError("Unable to allocate virtual camera buffer pool.")
         }
-        self.pool = pool
-        var ref: Unmanaged<CMSimpleQueue>?
-        guard CMIOStreamCopyBufferQueue(stream, nil, nil, &ref) == noErr, let ref else {
-            throw PocketError("Virtual camera queue unavailable.")
-        }
-        queue = ref.takeRetainedValue()
-        let status = CMIODeviceStartStream(device, stream)
-        guard status == noErr else { throw PocketError("CMIO start failed (\(status)). Check the camera extension.") }
+        return pool
     }
-    deinit { CMIODeviceStopStream(device, stream) }
 
-    func send(_ frame: CIImage, context: CIContext, pts: CMTime) throws {
-        let capacity = CMSimpleQueueGetCapacity(queue), count = CMSimpleQueueGetCount(queue)
-        guard count < capacity else {
-            throw PocketError("Camera extension queue accepts \(capacity) frames, requested \(count + 1). Restart sharing and check the extension.")
-        }
+    static func sample(_ frame: CIImage, context: CIContext, pool: CVPixelBufferPool, pts: CMTime) throws -> CMSampleBuffer {
         var value: CVPixelBuffer?
         guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &value) == kCVReturnSuccess, let value else {
             throw PocketError("Virtual camera allocation failed. Stop sharing and free memory.")
@@ -91,11 +113,35 @@ final class VirtualOutput {
                 formatDescription: description, sampleTiming: &timing, sampleBufferOut: &sample) == noErr, let sample else {
             throw PocketError("Could not package virtual camera frame.")
         }
+        return sample
+    }
+
+    private var lastSent: CMTime?
+    private var blockedSince: CMTime?
+
+    func send(_ frame: CIImage, context: CIContext) throws {
+        let pts = CMClockGetTime(CMClockGetHostTimeClock())
+        let capacity = CMSimpleQueueGetCapacity(queue), count = CMSimpleQueueGetCount(queue)
+        // Both CMIO sinks have a single slot. Skip late frames rather than
+        // blocking the recorder. Use the existing camera response window to
+        // distinguish normal backpressure from a stalled consumer.
+        guard count < capacity else {
+            if let blockedSince, (pts - blockedSince).seconds >= PocketLink.replyWindow {
+                throw PocketError("Virtual camera stalled for \(PocketLink.replyWindow) s. Queue holds \(capacity) frames, requested \(count + 1). Close other senders and restart sharing.")
+            }
+            if blockedSince == nil { blockedSince = pts }
+            return
+        }
+        blockedSince = nil
+        let slot = CMTimeConvertScale(pts, timescale: Self.duration.timescale, method: .roundTowardZero)
+        if let lastSent, slot <= lastSent { return }
+        let sample = try Self.sample(frame, context: context, pool: pool, pts: pts)
         let element = Unmanaged.passRetained(sample)
         if CMSimpleQueueEnqueue(queue, element: element.toOpaque()) != noErr {
             element.release()
             throw PocketError("Camera extension rejected a frame. Restart sharing.")
         }
+        lastSent = slot
     }
 }
 

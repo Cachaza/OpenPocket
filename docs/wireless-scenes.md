@@ -8,6 +8,8 @@
 4. Click a thumbnail to apply it. The Pocket can move. Wait for confirmation and check actual framing and sound. Recall never starts recording. The app requires the same camera name, format and frame rate. Set the format on the Pocket if it changed.
 5. **Cancel recall** prevents further commands. Already sent changes can take effect. On mismatch, timeout or disconnect, verify the camera directly. The app cannot atomically roll back camera changes.
 
+**Include camera settings** also saves AF-S or AF-C when the Pocket reports it. Recall waits for a known mode before changing settings. Older presets without a mode leave autofocus alone. Automatic framing restoration never switches autofocus.
+
 The thumbnail captures the Mac preview, including its current appearance. This does not save monitor effects or burn them into SD originals. A preset does not change SD resolution, frame rate, focus point, tracking target, local audio routing or Mac recording settings.
 
 ## Automatic restoration

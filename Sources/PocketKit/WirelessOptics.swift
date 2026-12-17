@@ -1,13 +1,31 @@
 import Foundation
 
+/// Pocket 3 reports may carry a high nibble that is absent from 02/24 writes.
+/// Decode independently of zoom limits, which depend on the shooting mode.
+public enum PocketFocusMode: String, Codable, CaseIterable, Sendable {
+    case single = "AF-S", continuous = "AF-C"
+
+    init?(lensState: [UInt8]) {
+        guard lensState.count == PocketLens.reportLength else { return nil }
+        switch lensState[0] {
+        case 0x01, 0xb1: self = .single
+        case 0x02, 0xb2: self = .continuous
+        default: return nil
+        }
+    }
+
+    var commandByte: UInt8 { self == .single ? 1 : 2 }
+}
+
 /// Compact Pocket 3 cam_lens_state. Bounds are supplied by the device at
 /// the current recording resolution. See docs/studio.md for probe traces.
 public struct PocketLens: Equatable, Sendable {
+    static let reportLength = 47
     public static let unit = 217.0
     public let factor: Double
     public let range: ClosedRange<Double>
     init?(_ bytes: [UInt8]) {
-        guard bytes.count == 47 else { return nil }
+        guard bytes.count == Self.reportLength else { return nil }
         func word(_ i: Int) -> Double { Double(Int(bytes[i]) | Int(bytes[i+1]) << 8) / Self.unit }
         let low = word(10), high = word(12), current = word(14)
         // Pocket 3 specifications cap digital Video zoom at 4x (1080p).

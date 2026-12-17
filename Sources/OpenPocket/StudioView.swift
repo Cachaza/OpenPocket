@@ -61,7 +61,7 @@ struct StudioView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if !monitorOnly { workspaceBar }
+            if !monitorOnly || studio.autoFrameTask != nil || studio.sharing { workspaceBar }
             GeometryReader { proxy in
                 let height = inspector && !monitorOnly
                     ? StudioLayout.bottomHeight(in: proxy.size, source: videoSize, turns: studio.look.turns, rail: positions && !wireless, wireless: wireless)
@@ -96,6 +96,7 @@ struct StudioView: View {
                     }
                 }
             }
+            .disabled(studio.autoFrameTask != nil)
             if !studio.routeNote.isEmpty {
                 HStack {
                     Label(studio.routeNote, systemImage: "mic.fill")
@@ -156,7 +157,8 @@ struct StudioView: View {
         .onChange(of: studio.look.turns) { inspect = nil }
         .onChange(of: studio.look.mirror) { inspect = nil }
         .onExitCommand {
-            if selection != nil { selection = nil }
+            if studio.autoFrameTask != nil { studio.autoFrameTask?.cancel() }
+            else if selection != nil { selection = nil }
             else if focusPoint { focusPoint = false }
             else if studio.countdown > 0 { studio.cancelCountdown() }
             else if inspect != nil { inspect = nil }
@@ -185,6 +187,13 @@ struct StudioView: View {
                 }.help(item == pane ? "Show or hide inspector" : "Switch workspace")
             }
             Spacer(minLength: 0)
+            if receiver.wifiConnected || studio.autoFrameTask != nil {
+                AutoFrameButton(studio: studio, rig: studio.rig, receiver: receiver)
+            }
+            if studio.sharing {
+                Button("Stop sharing", systemImage: "video.fill", action: studio.toggleSharing)
+                    .foregroundStyle(StudioLayout.accent).disabled(studio.sharePending)
+            }
             if wireless {
                 Button("Connection", systemImage: "wifi") { showWireless = true }.labelStyle(.iconOnly)
             }
@@ -412,7 +421,7 @@ private struct WindowLevel: NSViewRepresentable {
     }
 }
 
-private struct Guides: View {
+struct Guides: View {
     let thirds, center, portrait: Bool
     var body: some View {
         Canvas { context, size in
@@ -441,6 +450,30 @@ private struct Guides: View {
             context.stroke(lines, with: .color(.black.opacity(0.45)), lineWidth: 2)
             context.stroke(lines, with: .color(.white.opacity(0.8)), lineWidth: 1)
         }.accessibilityHidden(true)
+    }
+}
+
+private struct AutoFrameButton: View {
+    @ObservedObject var studio: Studio
+    @ObservedObject var rig: Rig
+    @ObservedObject var receiver: StatusReceiver
+
+    var body: some View {
+        let busy = studio.autoFrameTask != nil
+        Button {
+            if busy { studio.autoFrameTask?.cancel() }
+            else {
+                do { try studio.startAutoFrame() }
+                catch { studio.framingIssue = error.localizedDescription }
+            }
+        } label: {
+            ViewThatFits(in: .horizontal) {
+                Label(busy ? "Cancel" : "Auto frame", systemImage: busy ? "stop.circle" : "viewfinder")
+                Image(systemName: busy ? "stop.circle" : "viewfinder")
+            }.monitorPill()
+        }
+        .disabled(!busy && !studio.canAutoFrame)
+        .help(busy ? studio.autoFrameStatus : "Frame the DJI target or center subject once. Stops ActiveTrack, switches to manual control and moves the gimbal and zoom.")
     }
 }
 

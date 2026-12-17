@@ -60,6 +60,7 @@ struct WirelessSettings: Codable, Equatable {
     let kelvin: Int?  // nil means automatic
     let channels: UInt8
     let mic: Mic?
+    var focusMode: PocketFocusMode? = nil  // Older scenes leave autofocus alone.
 
     static func read(_ receiver: StatusReceiver) throws -> Self {
         guard let colour = receiver.color, let channels = receiver.channels,
@@ -79,7 +80,8 @@ struct WirelessSettings: Codable, Equatable {
         default: throw PocketError("Refresh the exposure mode in Camera.")
         }
         return Self(colour: colour.rawValue, exposure: exposure, kelvin: wb.automatic ? nil : wb.manualKelvin,
-                    channels: channels.rawValue, mic: receiver.pocketMic.map { Mic(gain: $0.gain, muted: $0.muted) })
+                    channels: channels.rawValue, mic: receiver.pocketMic.map { Mic(gain: $0.gain, muted: $0.muted) },
+                    focusMode: receiver.focusMode)
     }
 
     var summary: String {
@@ -89,6 +91,7 @@ struct WirelessSettings: Codable, Equatable {
         case .manual(let iso, let shutter): items.append("ISO \(iso) · 1/\(shutter) s")
         }
         items.append(kelvin.map { "\($0) K" } ?? "Auto WB")
+        if let focusMode { items.append(focusMode.rawValue) }
         items.append(PocketChannels(rawValue: channels)?.label ?? "Unknown audio")
         if let mic { items.append(mic.muted ? "Muted" : "\(mic.gain) dB") }
         return items.joined(separator: " · ")
@@ -127,6 +130,10 @@ struct WirelessSettings: Codable, Equatable {
         }
         if current.kelvin != kelvin || profileChanged {
             result.append(kelvin.map { .whiteBalance(kelvin: $0) } ?? .automaticWhiteBalance)
+        }
+        if let focusMode {
+            guard let active = current.focusMode else { throw PocketError("Wait for an autofocus report before recalling this preset.") }
+            if active != focusMode { result.append(.focusMode(focusMode)) }
         }
         if current.channels != channels { result.append(.channels(mix)) }
         if let mic {

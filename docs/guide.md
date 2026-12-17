@@ -82,11 +82,13 @@ Press the red record button (⌘R). An optional **Record → Capture → Start d
 ### Change settings on the camera
 
 <details>
-<summary>Connect Wi-Fi and change exposure or white balance</summary>
+<summary>Connect Wi-Fi and change autofocus, exposure or white balance</summary>
 
 Keep USB in Webcam mode for video. Open the gimbal menu, choose **Find nearby cameras**, select your Pocket and choose **Join** beside its name. Approve on the Pocket if requested. Allow Bluetooth and Local Network access. macOS can also require Location access to identify Wi-Fi networks. OpenPocket never requests coordinates. Alternatively, join the Pocket network in macOS and choose **Connect Wi-Fi control**.
 
 Check the connected camera name before enabling **Auto-join with USB**. This switches the Mac’s Wi-Fi to that Pocket on launch or USB reconnection. Use Ethernet if you need continuous internet. Turn the option off to stop future automatic joins. Disconnecting control leaves macOS on the current network.
+
+Open the camera settings in the top right of **Record**. When the Pocket reports its autofocus mode, choose **AF-S** to focus once or **AF-C** for continuous adjustment. Stop ActiveTrack before switching. Check the image for sharpness after the Pocket confirms the mode.
 
 Open **Adjust → On the Pocket**.
 
@@ -134,6 +136,14 @@ Open **Microphone settings → Pocket audio · Wi-Fi** for Mono/Stereo, **Mute P
 **Mute Mac recording** and level change Mac recordings and headphone monitoring. Meters show the original input. With audio selected, **Auto-switch DJI receivers** prefers a single recognized Mac receiver, restores the previous input on disconnect and uses Pocket audio when a preferred device goes missing. This is on by default. Turn it off to require explicit selection. Input changes wait until the take finishes. Video only stays off. A directly paired transmitter uses the Pocket audio route throughout.
 
 </details>
+
+## Frame once, calibrate or share
+
+**Auto frame** uses the Pocket's own target. Between takes, connect Wi-Fi, clear the gimbal and put the subject near the center. Choose Manual (USB) or Aim (Video) and click **Auto frame** in the top bar. You can also draw a tracking box first and use Auto frame on the active target. It stops ActiveTrack, switches to manual control and adjusts the physical pose and zoom once. Check the result. A center selection can latch onto the background. Escape cancels pending steps. If the connection drops, check the Pocket screen for active tracking.
+
+**Adjust → Lens → Calibrate** freezes the original view in memory. Mark one end, the middle and the other end of the same straight edge near the side of the picture. A door frame or a long shelf works well. For **Auto**, fill the frame with a black and white chart with one horizontal boundary above or below center. Keep the middle half free of other edges. Compare with **Original**, then save. **Use saved** loads the coefficient for that camera, source, format and zoom. At a different zoom reset the radial slider and recalibrate. Correction affects the preview, virtual output and Mac recordings with the look applied. The SD original stays clean.
+
+**Record → Virtual camera** is in the inspector. Click Record again if the inspector is hidden. On a local build, enable [OBS Virtual Camera](https://obsproject.com/kb/virtual-camera-troubleshooting) in macOS and leave OBS's own virtual output stopped. Choose **OBS Virtual Camera** in OpenPocket and click **Share preview**, then select that camera in the receiving app. Keep OpenPocket running. Choose audio separately. Stop sharing in the top bar or menu bar. A wireless preview is upscaled from 720p. [Other builds and testing](../CameraExtension/README.md).
 
 ## More controls
 

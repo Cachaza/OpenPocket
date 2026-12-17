@@ -107,6 +107,16 @@ struct Look {
     }
 }
 
+struct PreviewFrame {
+    enum Source: String { case usb, wifi }
+    let image: CIImage
+    let source: Source
+    let rotation: Int
+    let mirror: Bool
+    let published: ContinuousClock.Instant
+    let id: UInt64
+}
+
 /// Keep one current frame. The display, face detector and writer run independently.
 final class ImagePipeline {
     let device: MTLDevice
@@ -114,7 +124,8 @@ final class ImagePipeline {
     let warp: CIWarpKernel?
     let clipping: CIColorKernel?
     private let lock = NSLock()
-    private var latest: CIImage?
+    private var latest: PreviewFrame?
+    private var frameID: UInt64 = 0
     private var original: CIImage?
     private let analysis = DispatchQueue(label: "org.openpocket.vision", qos: .userInitiated)
     private let available = DispatchSemaphore(value: 1)
@@ -197,11 +208,43 @@ final class ImagePipeline {
             ]).applyingFilter("CIColorClamp")
     }
 
-    func publish(_ image: CIImage?, original: CIImage? = nil) {
-        lock.withLock { latest = image; self.original = original }
+    func publish(_ image: CIImage?, original: CIImage? = nil, source: PreviewFrame.Source = .usb,
+                 look: Look = Look(), at time: ContinuousClock.Instant = .now) {
+        lock.withLock {
+            frameID &+= 1
+            latest = image.map { PreviewFrame(image: $0, source: source, rotation: look.turns * 90,
+                                              mirror: look.mirror, published: time, id: frameID) }
+            self.original = original
+        }
     }
     func profileFrame() -> CIImage? { lock.withLock { original } }
-    func frame() -> CIImage? { lock.withLock { latest } }
+    func freshOriginal(for source: PreviewFrame.Source) -> CIImage? {
+        lock.withLock {
+            guard let latest, latest.source == source,
+                  latest.published.duration(to: .now) <= .seconds(WirelessPose.freshness) else { return nil }
+            return original
+        }
+    }
+    func frame() -> CIImage? { lock.withLock { latest?.image } }
+    func freshFrame(for source: PreviewFrame.Source) -> PreviewFrame? {
+        // A framing decision should expire as soon as the corresponding gimbal feedback does.
+        lock.withLock {
+            guard let latest, latest.source == source,
+                  latest.published.duration(to: .now) <= .seconds(WirelessPose.freshness) else { return nil }
+            return latest
+        }
+    }
+
+    func previewJPEG(_ frame: PreviewFrame) throws -> (data: Data, size: CGSize) {
+        // Match the Pocket's 720p wireless preview, also for rotated 4K USB input.
+        let extent = frame.image.extent
+        let scale = min(1, CGFloat(Resolution.small.size.0) / max(extent.width, extent.height))
+        let image = frame.image.settingProperties([:]).transformed(by: .init(scaleX: scale, y: scale))
+        guard let data = context.jpegRepresentation(of: image, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!) else {
+            throw PocketError("Could not encode the live preview as JPEG.")
+        }
+        return (data, image.extent.size)
+    }
     func thumbnail(width: CGFloat) throws -> Data {
         guard let current = frame() else { throw PocketError("Wait for a live preview before saving.") }
         let scale = width / current.extent.width

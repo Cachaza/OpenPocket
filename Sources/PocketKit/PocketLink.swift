@@ -130,6 +130,7 @@ public final class PocketLink {
         case whiteBalance(PocketWhiteBalance?)
         case settingResult(String, Bool)
         case lens(PocketLens?)
+        case focusMode(PocketFocusMode?)
         case meter(PocketMeter?)
         case failed(String)
     }
@@ -150,6 +151,7 @@ public final class PocketLink {
     private var balance: PocketWhiteBalance?
     private var manual: Bool?
     private var lens: PocketLens?
+    private var focusMode: PocketFocusMode?
     private var optics: (id: UInt16, command: UInt8, factor: Double?)?
     private var meterTime: Date?
     private var compensation: Int?
@@ -357,6 +359,7 @@ public final class PocketLink {
         endMonitor()
         unacknowledged.removeAll()
         pending = nil
+        focusMode = nil
         identity = nil
     }
     deinit { disconnect() }
@@ -415,7 +418,7 @@ public final class PocketLink {
         return sequence
     }
 
-    private func process(_ packet: LinkPacket) {
+    func process(_ packet: LinkPacket) {
         if !handshake {
             guard packet.kind == 0 else { return }
             handshake = true
@@ -518,6 +521,9 @@ public final class PocketLink {
                 let value = PocketColor(rawValue: bytes[2])
                 if value != color { color = value; event(.color(value)) }
             } else if let bytes = topicData("cam_lens_state", m.payload) {
+                let mode = PocketFocusMode(lensState: bytes)
+                if mode != focusMode { focusMode = mode; event(.focusMode(mode)) }
+                confirmFocusMode()
                 let current = PocketLens(bytes)
                 if lens != current { lens = current; event(.lens(current)) }
                 if let factor = optics?.factor, let current, abs((current.factor * PocketLens.unit).rounded() - (factor * PocketLens.unit).rounded()) <= 1 {
@@ -537,6 +543,11 @@ public final class PocketLink {
             receivedMode = true
             lastStatus = Date()
             let changed = status != videoStatus
+            if let previous = videoStatus, previous.mode != status.mode {
+                focusMode = nil
+                event(.focusMode(nil))
+                if case .focusMode = pending?.setting { finishSetting("Camera mode changed. Check autofocus on the Pocket.") }
+            }
             videoStatus = status
             if status.isVideo && decoder == nil { startMonitor() }
             else if !status.isVideo && (decoder != nil || draining) { endMonitor(); event(.previewMessage("Select Video on the Pocket.")) }
@@ -579,6 +590,7 @@ public final class PocketLink {
                 return
             }
             pending?.stage = .confirming
+            confirmFocusMode()
             if let code = change.setting.query { query(code) }
             return
         }
@@ -661,7 +673,7 @@ public final class PocketLink {
         case .shutter(let n): matched = reply == [0,1,UInt8(truncatingIfNeeded: n),UInt8(n >> 8) | 0x80,0]
         case .micMuted(let muted): matched = PocketAudioBlock(reply: reply)?.state.muted == muted
         case .micGain(let gain): matched = PocketAudioBlock(reply: reply)?.state.gain == gain
-        case .compensation: return
+        case .compensation, .focusMode: return
         }
         finishSetting(matched ? "Setting confirmed by Pocket" : "Readback did not match. Check the Pocket and refresh.", confirmed: matched)
     }
@@ -690,6 +702,10 @@ public final class PocketLink {
         guard pending == nil, optics == nil else { throw PocketError("Wait for the Pocket to confirm the previous change.") }
         guard recordingRequest == nil else { throw PocketError("Wait for SD confirmation first.") }
         switch setting {
+        case .focusMode(let mode):
+            guard let focusMode else { throw PocketError("Wait for the Pocket’s autofocus report.") }
+            guard mode != focusMode else { throw PocketError("The Pocket already reports \(mode.rawValue).") }
+            guard trackingIdle, selection == nil else { throw PocketError("Stop tracking and wait for idle before changing autofocus.") }
         case .color:
             guard color != nil, videoStatus?.isVideo == true, videoStatus?.state == .idle, videoStatus?.writing == false else {
                 throw PocketError("Choose Video on the Pocket and wait for an idle camera and a known colour profile.")
@@ -722,6 +738,14 @@ public final class PocketLink {
             self.finishSetting("No confirmation. Check the Pocket before trying again.")
             self.refreshSettings()
         }
+    }
+
+    // The lens update can precede the ACK. Since writes only start from a
+    // different known mode, a match always requires a new camera report.
+    private func confirmFocusMode() {
+        guard let pending, pending.stage == .confirming,
+              case .focusMode(let mode) = pending.setting, mode == focusMode else { return }
+        finishSetting("\(mode.rawValue) confirmed by Pocket", confirmed: true)
     }
 
     private func finishSetting(_ message: String, confirmed: Bool = false) {
@@ -774,6 +798,7 @@ public final class PocketLink {
 
     public func select(_ box: CGRect?) throws {
         guard identity != nil else { throw PocketError("Connect to your Pocket 3 Wi-Fi first.") }
+        if box != nil, case .focusMode = pending?.setting { throw PocketError("Wait for autofocus mode confirmation before tracking.") }
         let id = next()
         let frame = try TelemetryDecoder.trackingSelection(box, sequence: id)
         selection = (id, box == nil)

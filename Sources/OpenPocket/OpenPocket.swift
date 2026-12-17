@@ -22,10 +22,10 @@ struct OpenPocket: App {
                 Button("Tilt up") { studio.nudge(0,1) }.keyboardShortcut(.upArrow, modifiers: [])
                 Button("Tilt down") { studio.nudge(0,-1) }.keyboardShortcut(.downArrow, modifiers: [])
                 Divider()
-                Button("Zoom in") { studio.rig.zoom(1) }.keyboardShortcut("=")
-                Button("Zoom out") { studio.rig.zoom(-1) }.keyboardShortcut("-")
+                Button("Zoom in") { studio.rig.zoom(1) }.keyboardShortcut("=").disabled(studio.autoFrameTask != nil)
+                Button("Zoom out") { studio.rig.zoom(-1) }.keyboardShortcut("-").disabled(studio.autoFrameTask != nil)
                 Divider()
-                Button("Stop automation") { studio.rig.stopAutomation() }.keyboardShortcut(".", modifiers: .command)
+                Button("Stop automation") { studio.autoFrameTask?.cancel(); studio.rig.stopAutomation() }.keyboardShortcut(".", modifiers: .command)
             }
         }
         MenuBarExtra {
@@ -39,6 +39,7 @@ struct OpenPocket: App {
                 if studio.confirmSilence { NSApp.activate(); NSApp.windows.first { $0.canBecomeMain }?.makeKeyAndOrderFront(nil) }
             }.disabled(!studio.enabledForRecording)
             if studio.recording { Button(studio.paused ? "Resume" : "Pause") { studio.togglePause() } }
+            if studio.sharing { Button("Stop virtual camera", action: studio.toggleSharing).disabled(studio.sharePending) }
             Button("Save still") { studio.savePhoto() }.disabled(!studio.live || studio.savingPhoto)
             Button("Recordings folder") { studio.revealFolder() }
             Divider()
@@ -77,7 +78,7 @@ private struct PositionCommands: Commands {
             Button("Save scene…", action: studio.newScene).keyboardShortcut("s")
                 .disabled(!studio.live || !rig.readyToSave)
             Toggle("Leave gimbal to Pocket", isOn: Binding(get: { rig.cameraControl }, set: studio.setCameraControl))
-                .keyboardShortcut("t")
+                .keyboardShortcut("t").disabled(studio.autoFrameTask != nil)
             Divider()
             if let shots = rig.book?.shots, !shots.isEmpty {
                 ForEach(Array(shots.enumerated()), id: \.element.id) { index, shot in
@@ -85,16 +86,16 @@ private struct PositionCommands: Commands {
                     if index < 9 {
                         Button(shot.name) { rig.recall(shot) }
                             .keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .option)
-                            .disabled(!studio.live || rig.cameraControl)
+                            .disabled(!studio.live || rig.cameraControl || studio.autoFrameTask != nil)
                     } else {
-                        Button(shot.name) { rig.recall(shot) }.disabled(!studio.live || rig.cameraControl)
+                        Button(shot.name) { rig.recall(shot) }.disabled(!studio.live || rig.cameraControl || studio.autoFrameTask != nil)
                     }
                 }
                 Menu("Command shortcuts") {
                     ForEach(Array(shots.prefix(9).enumerated()), id: \.element.id) { index, shot in
                         Button(shot.name) { rig.recall(shot) }
                             .keyboardShortcut(KeyEquivalent(Character(String(index + 1))))
-                            .disabled(!studio.live || rig.cameraControl)
+                            .disabled(!studio.live || rig.cameraControl || studio.autoFrameTask != nil)
                     }
                 }
             } else { Text("No saved scenes") }

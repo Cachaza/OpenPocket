@@ -51,7 +51,8 @@ struct LookPanel: View {
                     Divider()
                     Text("Lens").font(.headline)
                     // For r -> r + kr³ the derivative stays nonnegative on [0,1] if k >= -1/3.
-                    adjust("Radial correction", $studio.look.radial, -1.0/3...1.0/3)
+                    adjust("Radial correction", $studio.look.radial, LensCalibration.limits)
+                    LensControls(studio: studio, rig: studio.rig, receiver: studio.receiver)
                 }
                 Text("Preview rotation and mirroring never change the recorded file.").font(.caption).foregroundStyle(.secondary)
             }.padding(StudioLayout.padding).toggleStyle(.switch).controlSize(.small)
@@ -116,9 +117,7 @@ struct CapturePanel: View {
                 MicrophoneControls(studio: studio)
             }
             Button("Reconnect camera") { studio.configure() }.disabled(studio.locked)
-            if studio.installer.identifier != nil {
-                ExtensionSection(studio: studio, installer: studio.installer)
-            }
+            ExtensionSection(studio: studio, installer: studio.installer)
             DisclosureGroup("Cards & Bluetooth") {
                 AccessorySections(card: studio.card, receiver: studio.receiver)
             }
@@ -130,13 +129,20 @@ struct ExtensionSection: View {
     @ObservedObject var studio: Studio
     @ObservedObject var installer: ExtensionInstaller
     var body: some View {
-        Section("OpenPocket Camera") {
-            Button("Activate extension…") { installer.activate() }.disabled(studio.sharing)
-            if !installer.note.isEmpty { Text(installer.note).font(.caption) }
-            Button(studio.sharing ? "Stop sharing" : "Share preview") {
-                studio.media.share(!studio.sharing)
-            }.disabled(!studio.sharing && (!studio.live || studio.fps != 30))
-            Text("Shares the processed preview at 1080p. Set the camera to 30 fps.").font(.caption)
+        Section("Virtual camera") {
+            Picker("Output", selection: $studio.destination) {
+                ForEach(CameraDestination.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            }.disabled(studio.sharing || studio.sharePending)
+            if studio.destination == .openPocket && installer.identifier != nil {
+                Button("Activate extension…") { installer.activate() }.disabled(studio.sharing)
+                if !installer.note.isEmpty { Text(installer.note).font(.caption) }
+            }
+            if !studio.sharing {
+                Text(studio.destination.setup).font(.caption).foregroundStyle(.secondary)
+            }
+            Button(studio.sharing ? "Stop sharing" : "Share preview", systemImage: studio.sharing ? "video.slash" : "video",
+                   action: studio.toggleSharing).disabled(studio.sharePending)
+            Text("Select \(studio.destination.rawValue) in your video app. Shares the processed preview at 1080p without controls or audio.").font(.caption)
         }
     }
 }
@@ -195,6 +201,13 @@ struct PocketSettings: View {
             }
             if receiver.wifiConnected {
                 Text(receiver.wifiName ?? "").font(.caption).foregroundStyle(.secondary)
+                if let mode = receiver.focusMode {
+                    Picker("Autofocus", selection: Binding(get: { mode }, set: { change(.focusMode($0)) })) {
+                        ForEach(PocketFocusMode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented).disabled(!receiver.focusModeReady)
+                    .help("AF-S focuses once. AF-C adjusts continuously. Stop tracking before switching.")
+                }
                 if let color = receiver.color, receiver.videoStatus?.isVideo == true {
                     Picker("Colour", selection: Binding(get: { color }, set: { change(.color($0)) })) {
                         ForEach(PocketColor.allCases, id: \.self) { Text($0.label).tag($0) }

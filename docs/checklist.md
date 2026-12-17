@@ -33,6 +33,9 @@ For a first recording, use the [recording guide](guide.md).
 - [ ] On expendable footage, check quit during recording, unplug and restart, permission denial, a full output disk and a locked or missing output folder. Inspect the previous file and recovery message.
 - [ ] On a disposable mounted card, test manual and automatic import. Confirm duplicates skip, conflicting names are reported, unrelated cards stay untouched, and originals remain intact.
 - [ ] Optional BLE testing requires a paired/advertising device. Compare the last reported battery and recording state with the camera. No status is an unresolved connection, not 0% or idle. Bluetooth alone does not provide SD control.
+- [ ] With the head clear and Wi-Fi connected, select a centered subject and click Auto frame. Confirm the Pocket releases tracking, framing holds, feedback settles and manual control returns. Repeat with a selected target in Video. Test cancellation, partial travel and a lost connection.
+- [ ] Calibrate at a fixed zoom using an off-center horizontal black/white boundary. Compare a different straight edge against the grid before and after. Reopen, use saved and verify no match at another zoom. Check the ungraded SD file.
+- [ ] Start sharing to OBS Virtual Camera, select it in a video client and verify a processed preview without the overlay. Stop sharing and confirm no new preview frames arrive. Test USB and standalone Video separately.
 - [ ] For a provisioned CMIO build, verify the signing identities and sender access policy, approve the extension, enable sharing, open OBS and select OpenPocket Camera. Compare orientation and delay. Stop sharing and confirm no further frames. Test client restart and contention before distribution.
 
 </details>
@@ -71,6 +74,7 @@ For a first recording, use the [recording guide](guide.md).
 - [ ] Enable hand gestures for a disposable test. Hold index and middle fingers up for one second, verify actual start, lower your hand and hold an open hand to stop. Confirm that incidental movement does not start a take. Disable gestures when done.
 - [ ] Check the Mac remaining-time estimate once the file grows. Compare codecs on your target volume and verify a sustained take with sound before choosing ProRes.
 - [ ] In Cards & Bluetooth, select your camera and compare battery with its screen. Treat missing values as unknown. Mount the transmitter as storage separately and compare a copied WAV with the original.
+- [ ] With Local MCP enabled, verify `get_frame` fails while **Share preview frames** is off. Enable it and check the returned JPEG against the USB preview, then Wi-Fi. Check rotation, mirroring, colour and the Activity entry. Disconnect and confirm the last image cannot be retrieved.
 - [ ] Run the [MCP monitor test](automation.md). Verify the window follows the client. Disable Local MCP and confirm calls fail. Check the Mac recording state separately.
 - [ ] While protected, confirm that drag, wheel, arrows, scene shortcuts, MCP aim and auto-restore never request a move. After returning to Manual, drag a subject right, then back, including at a higher zoom. Check rotated and mirrored views. Stop if movement is unexpected. Never resist a motor.
 
@@ -145,6 +149,7 @@ For movement testing only, append `--move-return`, `--zoom-return` or `--zoom-te
 <summary>Repeatability and sustained recording</summary>
 
 - [ ] In **Automate**, save a framing and a second scene with camera settings. Change zoom, exposure and gain, recall and compare the thumbnail edges and camera readbacks. Test reconnect, relaunch and a next-day camera power cycle with automatic restoration enabled on a secure mount.
+- [ ] With Wi-Fi connected and tracking idle, note the autofocus mode. Switch it in Record and verify the Pocket screen and `get_camera_settings.focusMode`. Restore it with `wireless_lens` and check for confirmed readback. Repeat in USB Webcam and standalone Video. In Video, recall a preset with the other mode, then restore the original.
 - [ ] Alternate a near and a distant textured subject. Check sharpness in a full-resolution original after selecting each focus point. Repeat with mirror and rotation.
 - [ ] Import a compatible D-Log M conversion cube under **Adjust**. Switch between Normal and D-Log M. Check that the conversion engages only for D-Log M and that the original stays flat.
 - [ ] Test speech, silence and mute separately. Verify audio in the original. A wireless camera indicator cannot establish audio quality.

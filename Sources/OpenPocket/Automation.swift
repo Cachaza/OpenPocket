@@ -18,9 +18,33 @@ extension Studio {
                 return try self.performCommand(name, args)
             } : nil
             UserDefaults.standard.set(enabled, forKey: "localMCP")
+            if !enabled { allowRemoteSharing = false }
             remoteChange = nil
             activity.removeAll()
         } catch { self.error = error.localizedDescription }
+    }
+
+    private var currentMCPFrame: PreviewFrame? {
+        guard shareMCPFrames else { return nil }
+        if live { return media.pipeline.freshFrame(for: .usb) }
+        guard receiver.wifiConnected, receiver.previewSize != nil else { return nil }
+        return media.pipeline.freshFrame(for: .wifi)
+    }
+
+    private func readFrame() throws -> Object {
+        guard shareMCPFrames else {
+            throw CommandError("Open the terminal icon in OpenPocket and enable Share preview frames under Local MCP.")
+        }
+        guard let frame = currentMCPFrame else {
+            throw CommandError("No current preview frame. Wait for live USB or Wi-Fi video and check frameReady.")
+        }
+        let jpeg = try media.pipeline.previewJPEG(frame)
+        let width = Int(jpeg.size.width.rounded()), height = Int(jpeg.size.height.rounded())
+        let change = RemoteChange(pane: .frame, label: "Shared preview · \(width) × \(height)")
+        remoteChange = change
+        activity.append(change)
+        return ["jpeg": jpeg.data.base64EncodedString(), "width": width, "height": height,
+                "source": frame.source.rawValue, "frameID": frame.id, "rotation": frame.rotation, "mirror": frame.mirror]
     }
 
     private func snapshot() -> Object {
@@ -45,9 +69,20 @@ extension Studio {
                     "saturation":look.saturation,"shadows":look.shadows,"highlights":look.highlights,
                     "vibrance":look.vibrance,"bake":look.bake] as Object
         ]
+        result["frameSharing"] = shareMCPFrames
+        result["frameReady"] = currentMCPFrame != nil
         result["histogram"] = histogram
         result["monitorAudio"] = listening
         result["radial"] = look.radial
+        result["savedRadial"] = savedCorrection
+        result["lensCalibrationAvailable"] = media.pipeline.warp != nil && calibrationKey != nil
+        result["autoFrameReady"] = canAutoFrame && !rig.cameraControl
+        result["autoFrameBusy"] = autoFrameTask != nil
+        result["autoFrameStatus"] = autoFrameStatus
+        result["virtualCamera"] = destination.rawValue
+        result["virtualSharing"] = sharing
+        result["virtualPending"] = sharePending
+        result["virtualStartAllowed"] = allowRemoteSharing
         result["nearbyPockets"] = receiver.nearby
         result["bluetoothCamera"] = receiver.selectedName
         result["bluetoothStatus"] = receiver.message
@@ -121,6 +156,11 @@ extension Studio {
         result["cameraRecordingState"] = receiver.wifiConnected ? result["sdState"] : receiver.cameraState
         wirelessScenes.addStatus(to: &result)
         result["wirelessZoom"] = receiver.wirelessZoom
+        result["focusMode"] = receiver.focusMode?.rawValue
+        result["focusModeAvailable"] = receiver.wifiConnected && receiver.focusMode != nil
+        result["focusModeReady"] = receiver.focusModeReady && !wirelessScenes.busy
+        result["focusModePending"] = receiver.pendingFocusMode != nil
+        result["requestedFocusMode"] = receiver.pendingFocusMode?.rawValue
         if let range = receiver.zoomRange { result["wirelessZoomRange"] = [range.lowerBound,range.upperBound] }
         result["wirelessLensReady"] = !live && receiver.videoStatus?.isVideo == true && receiver.previewSize != nil
             && receiver.lens != nil && receiver.trackingLabel == "idle" && !receiver.changingSetting
@@ -139,8 +179,12 @@ extension Studio {
     // operations return current state, never an invented future reading.
     func performCommand(_ name: String, _ args: Object) throws -> Object {
         try Tool.validate(name, args)
+        if name == "get_frame" { return try readFrame() }
         if name == "status" { return snapshot() }
         if Discovery.readers.contains(name) { return Discovery.read(name, status: snapshot()) }
+        if autoFrameTask != nil && !["auto_frame","virtual_camera","protect_gimbal"].contains(name) {
+            throw CommandError("Wait for auto framing or use auto_frame cancel first.")
+        }
         if wirelessScenes.busy && (["camera_setting","wireless_lens","wireless_aim","wireless_restore","recall_wireless_scene"].contains(name)
             || (name == "sd_record" && args["action"] as? String == "start")) {
             throw CommandError("Finish or stop the wireless preset first.")
@@ -159,6 +203,38 @@ extension Studio {
             return item
         }
         switch name {
+        case "auto_frame":
+            if args["action"] as? String == "cancel" {
+                autoFrameTask?.cancel()
+                message = "Cancel auto frame"
+            } else {
+                guard !rig.cameraControl else { throw CommandError("Choose Manual or Aim locally before remote framing.") }
+                try startAutoFrame()
+                message = "Requested one-shot DJI framing"
+            }
+        case "virtual_camera":
+            let start = args["action"] as? String == "start"
+            guard !start || allowRemoteSharing else {
+                throw CommandError("Enable Allow virtual camera start this session in Local MCP first.")
+            }
+            try shareCamera(start)
+            pane = .capture
+            message = start ? "Requested virtual camera sharing" : "Stop virtual camera"
+        case "calibrate_lens":
+            let k: Double
+            let save = args["action"] as? String == "chart"
+            if save {
+                guard let image = media.pipeline.freshOriginal(for: live ? .usb : .wifi) else {
+                    throw CommandError("Wait for a live preview and position the black/white chart.")
+                }
+                k = try LensCalibration.fit(LensCalibration.measure(image, context: media.pipeline.context), size: image.extent.size)
+            } else {
+                guard let savedCorrection else { throw CommandError("No calibration saved for this camera, format and zoom.") }
+                k = savedCorrection
+            }
+            try applyCalibration(k, save: save)
+            message = "Applied lens calibration"
+            pane = .look
         case "save_wireless_scene", "recall_wireless_scene", "stop_wireless_scene":
             message = try wirelessScenes.command(name,args)
         case "wireless_restore":
@@ -178,7 +254,16 @@ extension Studio {
             receiver.autoImport = args["enabled"] as! Bool
             message = receiver.autoImport ? "Automatic SD import on" : "Automatic SD import off"
         case "wireless_lens":
-            if let value = args["zoom"] as? NSNumber {
+            if let raw = args["focusMode"] as? String {
+                guard let mode = PocketFocusMode(rawValue: raw) else { throw CommandError("Choose AF-S or AF-C.") }
+                pane = .look
+                if receiver.focusMode == mode && receiver.pendingFocusMode == nil {
+                    message = "Pocket already reports \(raw)"
+                } else {
+                    try receiver.apply(.focusMode(mode))
+                    message = "Requested Pocket focus · \(raw)"
+                }
+            } else if let value = args["zoom"] as? NSNumber {
                 try changeLens(zoom: value.doubleValue)
                 message = "Requested Pocket zoom"
             } else {
@@ -316,6 +401,7 @@ extension Studio {
             default: throw CommandError("Choose connect, center, check or stop.")
             }
         case "protect_gimbal":
+            autoFrameTask?.cancel()
             setCameraControl(true)
             message = "Gimbal left to Pocket · Start ActiveTrack on its screen"
         case "microphone":
@@ -402,7 +488,7 @@ extension Studio {
             if args["reset"] as? Bool == true { value.resetAdjustments() }
             if let number = args["radial"] as? NSNumber {
                 guard media.pipeline.warp != nil else { throw CommandError("Radial correction needs Metal dynamic libraries.") }
-                guard (-1.0/3...1.0/3).contains(number.doubleValue) else {
+                guard LensCalibration.limits.contains(number.doubleValue) else {
                     throw CommandError("Received radial \(number). Choose −1/3 through +1/3.")
                 }
                 value.radial = number.doubleValue

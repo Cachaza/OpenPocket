@@ -113,10 +113,11 @@ struct WirelessControlsOverlay: View {
                         Text(String(format: "%+.1f EV", Double(ev)/3))
                     }
                     if let wb = receiver.balance { Text(wb.automatic ? "AWB" : String(wb.manualKelvin) + " K") }
-                } else { Text("Exposure & WB") }
+                } else { Text("Camera") }
+                if let mode = receiver.focusMode { Text(mode.rawValue) }
                 Image(systemName: "slider.horizontal.3")
             }.monospacedDigit().fixedSize().monitorPill()
-        }.accessibilityLabel("Edit camera exposure and white balance")
+        }.accessibilityLabel("Edit camera exposure, white balance and autofocus")
         .popover(isPresented: $exposure) {
             PocketSettings(receiver: receiver, info: nil, fps: receiver.videoFormat?.fps ?? 0)
                 .padding().frame(width: StudioLayout.inspector).buttonStyle(.automatic).disabled(scenes.busy)

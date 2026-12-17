@@ -91,6 +91,43 @@ final class StudioLaunchTests: XCTestCase {
         XCTAssertThrowsError(try PocketClip.transferSize(listed:0,total:0))
     }
 
+    @MainActor func testAutofocusDiscoveryAndCommandValidation() throws {
+        for mode in ["AF-S","AF-C"] {
+            XCTAssertNoThrow(try Tool.validate("wireless_lens", ["focusMode":mode]))
+        }
+        for args: Object in [["focusMode":"manual"], ["focusMode":1], ["focusMode":"AF-S","zoom":1],
+                             ["focusMode":"AF-C","x":0.5,"y":0.5]] {
+            XCTAssertThrowsError(try Tool.validate("wireless_lens", args))
+        }
+        let studio = Studio(), receiver = studio.receiver
+        XCTAssertThrowsError(try studio.performCommand("wireless_lens",["focusMode":"AF-C"]))
+        receiver.handle(.connected("OsmoPocket3-Test"))
+        var bytes = [UInt8](repeating: 0, count: 58)
+        bytes[4] = 1; bytes[57] = 1
+        receiver.handle(.videoStatus(try XCTUnwrap(PocketVideoStatus(push: bytes[...]))))
+        receiver.handle(.tracking(.idle))
+        XCTAssertFalse(receiver.focusModeReady)
+        receiver.handle(.focusMode(.continuous))
+        for name in ["status","get_camera_settings","get_capabilities","get_diagnostics"] {
+            let s = try studio.performCommand(name,[:])
+            XCTAssertEqual(s["focusMode"] as? String, "AF-C")
+            XCTAssertEqual(s["focusModeAvailable"] as? Bool, true)
+            XCTAssertEqual(s["focusModeReady"] as? Bool, true)
+            XCTAssertEqual(s["focusModePending"] as? Bool, false)
+            XCTAssertNil(s["requestedFocusMode"])
+        }
+        // Idempotent requests don't need a socket or another lens update.
+        XCTAssertNoThrow(try studio.performCommand("wireless_lens",["focusMode":"AF-C"]))
+        receiver.handle(.tracking(.locked(nil)))
+        XCTAssertFalse(receiver.focusModeReady)
+        XCTAssertEqual(receiver.focusMode, .continuous)
+        receiver.disconnectWiFi()
+        let s = try studio.performCommand("get_camera_settings",[:])
+        XCTAssertNil(s["focusMode"])
+        XCTAssertEqual(s["focusModeAvailable"] as? Bool, false)
+        XCTAssertEqual(s["focusModeReady"] as? Bool, false)
+    }
+
     @MainActor func testDiscoveryAndConfiguration() throws {
         let path = URL(fileURLWithPath:"/Applications/My \"Studio\".app/Contents/MacOS/OpenPocketMCP")
         let config = try Discovery.configuration(helper:path)
@@ -99,6 +136,10 @@ final class StudioLaunchTests: XCTestCase {
         XCTAssertTrue(try Discovery.prompt(helper:path).contains(config))
         let studio = Studio()
         for name in Discovery.readers {
+            if name == "get_frame" {
+                XCTAssertThrowsError(try studio.performCommand(name,[:]), "No camera connected")
+                continue
+            }
             let response = try studio.performCommand(name,[:])
             XCTAssertTrue(JSONSerialization.isValidJSONObject(response))
         }

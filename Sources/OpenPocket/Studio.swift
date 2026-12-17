@@ -19,6 +19,11 @@ final class Studio: ObservableObject {
         catch { self.error = error.localizedDescription }
     }
     @Published var port: LocalPort?
+    @Published var shareMCPFrames = UserDefaults.standard.bool(forKey: "shareMCPFrames")
+    func setFrameSharing(_ enabled: Bool) {
+        shareMCPFrames = enabled
+        prefs.set(enabled, forKey: "shareMCPFrames")
+    }
     @Published var remoteChange: RemoteChange?
     @Published var activity: [RemoteChange] = []
     @Published var logProfile = UserDefaults.standard.string(forKey: "logProfile")
@@ -62,6 +67,25 @@ final class Studio: ObservableObject {
     let card = CardImport()
     let installer = ExtensionInstaller()
     @Published var sharing = false
+    @Published var sharePending = false
+    @Published var destination: CameraDestination = .obs
+    @Published var allowRemoteSharing = false
+    func shareCamera(_ enabled: Bool) throws {
+        guard !sharePending else { throw PocketError("Wait for the virtual camera to finish switching.") }
+        guard enabled != sharing else { return }
+        if enabled {
+            guard media.pipeline.freshFrame(for: live ? .usb : .wifi) != nil else {
+                throw PocketError("Wait for live video before sharing.")
+            }
+            guard VirtualOutput.findDevice(destination) != nil else { throw PocketError(destination.setup) }
+        }
+        sharePending = true
+        media.share(enabled ? destination : nil)
+    }
+
+    func toggleSharing() {
+        do { try shareCamera(!sharing) } catch { self.error = error.localizedDescription }
+    }
     let receiver = StatusReceiver()
     let wirelessScenes = WirelessScenes()
     @Published var look = Look() { didSet { media.setLook(look) } }
@@ -90,6 +114,8 @@ final class Studio: ObservableObject {
     }
     @Published var error = ""
     @Published var framingIssue = ""
+    @Published var autoFrameStatus = ""
+    @Published var autoFrameTask: Task<Void,Never>?
     @Published var recording = false
     @Published private(set) var paused = false
     func togglePause() {
@@ -178,6 +204,7 @@ final class Studio: ObservableObject {
     }
 
     func nudge(_ x: Int, _ y: Int) {
+        guard autoFrameTask == nil else { return }
         guard !live, receiver.wifiConnected else { rig.nudge(x,y); return }
         guard let pose = receiver.wirelessPose, !rig.cameraControl else { return }
         let delta = ControlInput.cameraDirection(CGSize(width: x, height: -y), turns: look.turns, mirrored: look.mirror)
@@ -344,6 +371,7 @@ final class Studio: ObservableObject {
         switch event {
         case .readings(let value): readings = value
         case .sharing(let active,let issue):
+            sharePending = false
             sharing = active
             if let issue { error = issue }
         case .live(let label):
@@ -391,7 +419,7 @@ final class Studio: ObservableObject {
     }
 
     func startTake() {
-        guard live, !locked, audioReady else { return }
+        guard live, !locked, audioReady, autoFrameTask == nil else { return }
         guard recordDelay >= 0 else { error = "Countdown must be zero or more seconds. Change it in Capture."; return }
         guard recordDelay > 0 else { beginRecording(); return }
         countdown = recordDelay
@@ -447,6 +475,7 @@ final class Studio: ObservableObject {
         } catch { self.error = error.localizedDescription }
     }
     func shutdown() {
+        autoFrameTask?.cancel()
         port = nil
         request = nil
         cancelCountdown()

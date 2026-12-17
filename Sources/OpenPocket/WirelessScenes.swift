@@ -211,6 +211,10 @@ final class WirelessScenes: ObservableObject {
         status = "Removed " + scene.name
     }
 
+    func frameOnce(_ target: WirelessFrame) throws {
+        try begin("Auto frame", target: target, settings: nil)
+    }
+
     func apply(_ scene: WirelessScene) throws {
         guard scenes.contains(scene) else { throw PocketError("Choose a scene saved for this Pocket.") }
         try begin(scene.name, target: scene.frame, settings: scene.settings)

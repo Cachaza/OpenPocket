@@ -38,6 +38,7 @@ These results come from one Pocket 3. **Verified** means a real hardware test. *
 | [Wireless aiming and ActiveTrack](wireless-framing.md) | Verified on one Pocket 3 | Absolute pan/tilt and return, target box aligned with a face, 5° of pan and confirmed stop. The [sustained test](studio.md) also logged lock during SD recording. Wireless keyframes are unavailable. |
 | [Wireless presets](wireless-scenes.md) | Verified on one Pocket 3 | Saved thumbnail and native settings, restored zoom, changed the framing, quit and reconnected. Automatic restoration returned within 0.1°. Cross-day accuracy and camera power cycling need validation. |
 | [Wireless lens](studio.md) | Partly verified | 1× to about 1.1× and back with camera readback. The camera acknowledged focus. Optical sharpness is unverified. |
+| [Camera autofocus mode](studio.md) | Verified with USB Webcam and Wi-Fi | MCP switched AF-C → AF-S → AF-C with a live 3840 × 2160 preview. Both changes received an acknowledgement and matching lens feedback. Standalone Video, preset recall on hardware and optical accuracy remain unverified. |
 | [Pocket 3 ActiveTrack](camera-tracking.md) | Operator verified on one camera | Drag a rectangle in Pocket mode over Wi-Fi or select on the touchscreen. Physical follow during USB 4K HEVC recording with audio. Stop confirmed idle. Paired Bluetooth alone did not start tracking. |
 | [DJI target box](camera-tracking.md) | Verified on one setup | Live reports via Bluetooth and Wi-Fi, operator-confirmed alignment over Bluetooth, Wi-Fi status query and clear verified. Rotation and mirror mapping tested synthetically. |
 | Grab preview to aim | Implemented | Anchor, zoom, clipping, rotation and mirror tested numerically. Physical scale and direction need a manual check. |
@@ -104,12 +105,14 @@ These results come from one Pocket 3. **Verified** means a real hardware test. *
 | Capability | Status | Boundary |
 | --- | --- | --- |
 | Hand gesture recording | Experimental | Vision observed an open hand. Neither held trigger passed the live test. Updated hold logic unit-tested only. Off by default. |
-| Local MCP | Partly verified | Packaged stdio helper, GUI state changes, status and Mac record/pause/resume/stop exercised. [30 tools](automation.md). Profile selection and strength verified in both directions. Protected aim rejected. Wi-Fi reconnect, camera settings, SD start/stop and latest clip import exercised. Other controls need further coverage. |
-| Virtual webcam | Experimental source only | CMIO sender and source/sink provider compile separately. Missing provisioned profiles, activation, real sink/client testing and release hardening. Excluded from the local app bundle. |
+| Local MCP | Partly verified | Packaged stdio helper, GUI state changes, status and Mac record/pause/resume/stop exercised. [34 tools](automation.md), including opt-in JPEG previews with `get_frame`. Two calls to the packaged helper during 3840 × 2160 USB preview returned decodable 1280 × 720 images with different frame IDs. Wi-Fi frame export has synthetic coverage only. Profile selection and strength verified in both directions. Protected aim rejected. Wi-Fi reconnect, camera settings, SD start/stop and latest clip import exercised. Other controls need further coverage. |
+| Virtual webcam | OBS path verified with synthetic frames | OpenPocket’s CMIO sender → OBS Virtual Camera 32.2.1 → independent FFmpeg capture at 1920 × 1080. The separately provisioned OpenPocket Camera extension compiles but has not been activated. Live calls, audio routing and contention need checks. |
+| Lens calibration | Implemented | Automatic black/white edge and three-point manual fit. Synthetic warp recovery, clean edge and ambiguous input tests. Real chart accuracy unverified. |
+| [One-shot framing](camera-tracking.md#one-shot-framing-test) | Partly verified | With 4K USB live, DJI locked and released a target over Wi-Fi. OpenPocket adjusted tilt by 6° and confirmed position. No zoom change was needed. Subject identity, composition, travel limiting on hardware and standalone Video still need checks. |
 | Other Pocket models | Unavailable | Explicit single-model matching prevents accidental writes to unrelated devices. |
 
 </details>
 
 ## Remaining reference differences
 
-Comparison against [Pocket+ Free and Pro](https://pocketplus.app/free-vs-pro/). Additional gaps include a verified front/back flip, physical receiver qualification, calibrated wide-angle correction, localized UI and confirmed operation of a provisioned virtual camera. Use the matrix above for actual status. A scene shortcut, guide or face detector alone does not establish parity.
+Comparison against [Pocket+ Free and Pro](https://pocketplus.app/free-vs-pro/). Additional gaps include a verified front/back flip, physical receiver qualification, physical lens calibration accuracy, localized UI and activation of our separately provisioned camera extension. Use the matrix above for actual status. A scene shortcut, guide or face detector alone does not establish parity.

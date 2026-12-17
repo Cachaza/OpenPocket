@@ -100,6 +100,8 @@ struct CardInspector: View {
                         Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([clip]) }
                     }
                     Divider()
+                    ExtensionSection(studio: studio, installer: studio.installer)
+                    Divider()
                     AutomationPanel(studio: studio)
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }.padding(StudioLayout.padding)

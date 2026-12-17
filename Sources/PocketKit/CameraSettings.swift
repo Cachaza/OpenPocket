@@ -18,6 +18,7 @@ public struct PocketWhiteBalance: Equatable, Sendable {
 /// Separate camera commands from the Core Image grade. See docs/pocket3-controls.md
 /// for Osmo Client encodings and Pocket 3 readback measurements.
 public enum CameraSetting: Equatable, Sendable {
+    case focusMode(PocketFocusMode)
     case automaticWhiteBalance
     case whiteBalance(kelvin: Int)
     case compensation(thirds: Int)
@@ -50,6 +51,7 @@ public enum CameraSetting: Equatable, Sendable {
 
     var command: UInt8 {
         switch self {
+        case .focusMode: 0x24
         case .compensation: 0x2e
         case .manualExposure: 0x1e
         case .color: 0x42
@@ -63,7 +65,7 @@ public enum CameraSetting: Equatable, Sendable {
 
     var query: UInt8? {
         switch self {
-        case .compensation: nil // confirmed by the exposure stream
+        case .compensation, .focusMode: nil // confirmed by their subscribed topics
         case .channels: 0x8e
         default: command + 1
         }
@@ -71,6 +73,7 @@ public enum CameraSetting: Equatable, Sendable {
 
     func payload(current: PocketWhiteBalance?, audio: PocketAudioBlock? = nil) throws -> [UInt8] {
         switch self {
+        case .focusMode(let mode): return [mode.commandByte]
         case .manualExposure(let manual): return [manual ? 4 : 1, 0]
         case .color(let color): return [color.rawValue]
         case .iso(let value):

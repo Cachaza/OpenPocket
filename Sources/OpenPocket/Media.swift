@@ -33,10 +33,10 @@ final class Media: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, AVCap
     private var frameDuration = CMTime.invalid
     private var audioSettings: [String: Any]?
     private var output: VirtualOutput?
-    func share(_ enabled: Bool) {
+    func share(_ destination: CameraDestination?) {
         samples.async { [self] in
             do {
-                output = enabled ? try VirtualOutput() : nil
+                output = try destination.map(VirtualOutput.init)
                 event(.sharing(output != nil, nil))
             } catch { output = nil; event(.sharing(false, error.localizedDescription)) }
         }
@@ -47,17 +47,27 @@ final class Media: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, AVCap
     private var readings: CameraReadings?
     private var runtimeObserver: NSObjectProtocol?
 
-    // Wireless images are monitor-only. Keep them out of the USB writer,
-    // microphone graph, gesture recognizer and virtual output.
+    private func publishVirtual(_ image: CIImage) {
+        guard let output else { return }
+        do { try output.send(image, context: pipeline.context) }
+        catch { self.output = nil; event(.sharing(false, error.localizedDescription)) }
+    }
+
+    // Keep wireless images out of the USB writer and microphone graph.
     private var conversion: Cube?
     func setLogTransform(_ cube: Cube?) { samples.async { self.conversion = cube } }
     func monitorWireless(_ image: CVPixelBuffer?, color: PocketColor? = nil, sameLUT: Bool = false) {
         samples.async { [self] in
-            guard let image else { pipeline.publish(nil); return }
+            guard let image else {
+                pipeline.publish(nil)
+                if output != nil { output = nil; event(.sharing(false, nil)) }
+                return
+            }
             let frame = CIImage(cvPixelBuffer: image)
             let view = look.wirelessPreview(frame, color: color, conversion: conversion,
                                              sameLUT: sameLUT, warp: pipeline.warp)
-            pipeline.publish(view.output, original: view.base)
+            pipeline.publish(view.output, original: view.base, source: .wifi, look: look)
+            publishVirtual(view.output)
         }
     }
 
@@ -213,11 +223,8 @@ final class Media: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, AVCap
             let processed = look.apply(frame, warp: pipeline.warp)
             let preview = look.preview(processed)
             let original = look.preview(frame)
-            pipeline.publish(look.compareOriginal ? original : preview, original: original)
-            if let sink = self.output {
-                do { try sink.send(preview, context: pipeline.context, pts: sample.presentationTimeStamp) }
-                catch { self.output = nil; event(.sharing(false, error.localizedDescription)) }
-            }
+            pipeline.publish(look.compareOriginal ? original : preview, original: original, source: .usb, look: look)
+            publishVirtual(look.compareOriginal ? original : preview)
             if waiting { waiting = false; event(.live("\(dimensions.width) × \(dimensions.height)")) }
             if look.gestures {
                 pipeline.detect(buffer, faces: false, hands: true, time: sample.presentationTimeStamp.seconds)

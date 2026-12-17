@@ -28,13 +28,17 @@ public struct Tool {
     private static func choices(_ values: String...) -> Object { ["type":"string", "enum":values] }
     public static let catalog: [Tool] = [
         Tool("get_capabilities", "Start here. Current camera mode, availability flags, complete tool catalog, UI-only actions and limitations."),
+        Tool("get_frame", "Return one current USB or Wi-Fi preview as a JPEG image plus frame metadata. Includes preview rotation, mirroring and colour, without UI overlays. Requires Share preview frames in Local MCP. Use after motion settles to check framing or lighting."),
         Tool("get_camera_settings", "Read camera exposure, lens, audio, colour and allowed values. Missing values are unknown."),
+        Tool("auto_frame", "With Wi-Fi, manual control, a clear gimbal and a centered subject, start briefly uses DJI tracking, stops it, then moves and zooms once. Check autoFrameReady first and autoFrameBusy, autoFrameStatus, tracking and actual framing afterward. Cancel cannot undo movement.", ["action":choices("start","cancel")]),
+        Tool("virtual_camera", "Share the processed preview with local video apps using the selected virtual camera, without audio. Start requires explicit session opt-in. Check virtualPending, virtualSharing and error.", ["action":choices("start","stop")]),
+        Tool("calibrate_lens", "Between takes, chart measures a single horizontal black/white boundary across the live original, away from center, and replaces the saved radial correction for this camera, format and zoom. Use only with a prepared chart. Apply saved with saved. Changes the Mac look, never the SD original.", ["action":choices("chart","saved")]),
         Tool("get_workflows", "Read instructions for connecting, framing, tracking, recording and importing."),
         Tool("get_diagnostics", "Check connection, movement locks, audio warnings, storage, import and application errors."),
         Tool("save_wireless_scene", "Save a named standalone position with thumbnail. includeSettings adds available camera settings. Check wirelessCanSaveSettings first.", ["name":string,"includeSettings":flag], required:["name"]),
         Tool("recall_wireless_scene", "Move the physical head and restore saved settings from wirelessScenes. Check clearance, then wirelessSceneBusy and wirelessSceneStatus.", ["id":string]),
         Tool("stop_wireless_scene", "Cancel remaining steps of a wireless recall. Sent commands can finish."),
-        Tool("wireless_lens", "Standalone Video only with idle tracking. Supply zoom factor from wirelessZoomRange OR unrotated top-left normalized x,y for focus. Acknowledgement does not prove optical focus.", ["zoom":number,"x":number,"y":number], required:[]),
+        Tool("wireless_lens", "Choose one action with idle tracking. For autofocus over Wi-Fi check focusModeReady, send focusMode AF-S (single) or AF-C (continuous), then verify focusMode and cameraSettingStatus in get_camera_settings when focusModePending clears. Standalone Video also accepts zoom from wirelessZoomRange OR normalized unrotated top-left x,y for a focus point. Neither mode nor point proves sharpness.", ["zoom":number,"x":number,"y":number,"focusMode":choices("AF-S","AF-C")], required:[]),
         Tool("wireless_restore", "Set automatic framing recall for this Pocket. Enabling saves the current settled framing and may physically move the gimbal on future connections. Check clearance and wirelessAutoRestore.", ["enabled":flag]),
         Tool("monitor_dlog_m", "Choose a conversion from status.importedLUTs for the wireless preview. Supply profile OR disable:true. Only active with camera D-Log M. Never changes the SD original.", ["profile":string,"disable":flag], required:[]),
         Tool("auto_import", "Enable or disable copying the latest MP4 after future OpenPocket SD takes. Split takes require manual verification.", ["enabled":flag]),
@@ -77,8 +81,8 @@ public struct Tool {
         if name == "monitor_dlog_m", args.count != 1 || (args["profile"] == nil && args["disable"] as? Bool != true) {
             throw CommandError("Supply a profile from importedLUTs or disable:true.")
         }
-        if name == "wireless_lens", Set(args.keys) != ["zoom"], Set(args.keys) != ["x","y"] {
-            throw CommandError("Supply either zoom or both x and y.")
+        if name == "wireless_lens", Set(args.keys) != ["zoom"], Set(args.keys) != ["x","y"], Set(args.keys) != ["focusMode"] {
+            throw CommandError("Supply exactly one lens action (zoom, focusMode, or both x and y).")
         }
         if name == "camera_setting", args.count != 1 {
             throw CommandError("Received \(args.count) settings. Send exactly one and verify the result before the next.")
@@ -148,9 +152,17 @@ public struct ProtocolSession {
             }
             do {
                 try Tool.validate(name, args)
-                let state = try call(name,args)
+                var state = try call(name,args)
+                var content: [Object] = []
+                if name == "get_frame" {
+                    guard let jpeg = state.removeValue(forKey: "jpeg") as? String, !jpeg.isEmpty else {
+                        throw CommandError("No JPEG returned. Check the preview and update both OpenPocket and its helper.")
+                    }
+                    content.append(["type":"image", "mimeType":"image/jpeg", "data":jpeg])
+                }
                 let json = try JSONSerialization.data(withJSONObject: state, options: .sortedKeys)
-                result = ["content":[["type":"text","text":String(decoding: json, as: UTF8.self)]],"isError":false]
+                content.append(["type":"text","text":String(decoding: json, as: UTF8.self)])
+                result = ["content":content,"isError":false]
             } catch {
                 result = ["content":[["type":"text","text":error.localizedDescription]],"isError":true]
             }
